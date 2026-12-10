@@ -1,6 +1,7 @@
 import type { db } from "@/db";
 import { createPortfolioLot, deletePortfolioLot, listPortfolioLots, ownerHasPortfolio } from "@/lib/portfolio-lots";
 import { parsePortfolioLotInput } from "@/lib/portfolio-lot-input";
+import { databaseErrorCode } from "@/lib/collection-guards";
 
 type Database = NonNullable<typeof db>;
 type UserResult = { userId: string } | { response: Response };
@@ -72,11 +73,18 @@ export function createPortfolioLotApi(options: {
       if (typeof lotId !== "string" || !/^[0-9a-f-]{36}$/i.test(lotId)) {
         return Response.json({ error: "A valid holding ID is required." }, { status: 400, headers });
       }
-      if (!await deletePortfolioLot(options.database!, user.userId, portfolioId, lotId)) {
+      const outcome = await deletePortfolioLot(options.database!, user.userId, portfolioId, lotId);
+      if (outcome === "has_sales") {
+        return Response.json({ error: "Remove the recorded sales before deleting this purchase lot." }, { status: 409, headers });
+      }
+      if (outcome === "not_found") {
         return Response.json({ error: "Holding not found." }, { status: 404, headers });
       }
       return Response.json({ deleted: true }, { headers });
-    } catch {
+    } catch (error) {
+      if (databaseErrorCode(error) === "23503") {
+        return Response.json({ error: "Remove the recorded sales before deleting this purchase lot." }, { status: 409, headers });
+      }
       return Response.json({ error: "Could not remove this holding." }, { status: 500, headers });
     }
   }

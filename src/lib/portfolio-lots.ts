@@ -1,6 +1,6 @@
 import { and, asc, eq } from "drizzle-orm";
 import type { db } from "@/db";
-import { portfolio, portfolioLot } from "@/db/schema";
+import { portfolio, portfolioLot, portfolioLotSale } from "@/db/schema";
 import type { PortfolioLotInput } from "@/lib/portfolio-lot-input";
 
 type Database = NonNullable<typeof db>;
@@ -33,8 +33,16 @@ export async function createPortfolioLot(database: Database, ownerUserId: string
   return record;
 }
 
-export async function deletePortfolioLot(database: Database, ownerUserId: string, portfolioId: string, lotId: string): Promise<boolean> {
-  const removed = await database.delete(portfolioLot).where(and(eq(portfolioLot.id, lotId),
-    eq(portfolioLot.portfolioId, portfolioId), eq(portfolioLot.ownerUserId, ownerUserId))).returning({ id: portfolioLot.id });
-  return removed.length > 0;
+export async function deletePortfolioLot(database: Database, ownerUserId: string, portfolioId: string, lotId: string): Promise<"deleted" | "not_found" | "has_sales"> {
+  return database.transaction(async (transaction) => {
+    const [lot] = await transaction.select({ id: portfolioLot.id }).from(portfolioLot)
+      .where(and(eq(portfolioLot.id, lotId), eq(portfolioLot.portfolioId, portfolioId),
+        eq(portfolioLot.ownerUserId, ownerUserId))).for("update");
+    if (!lot) return "not_found";
+    const [sale] = await transaction.select({ id: portfolioLotSale.id }).from(portfolioLotSale)
+      .where(eq(portfolioLotSale.lotId, lotId)).limit(1);
+    if (sale) return "has_sales";
+    await transaction.delete(portfolioLot).where(eq(portfolioLot.id, lotId));
+    return "deleted";
+  });
 }

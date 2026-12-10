@@ -90,6 +90,25 @@ export const portfolioLot = pgTable("portfolio_lot", {
   foreignKey({ name: "portfolio_lot_portfolio_owner_fk",
     columns: [table.portfolioId, table.ownerUserId], foreignColumns: [portfolio.id, portfolio.ownerUserId] }).onDelete("cascade"),
   index("portfolio_lot_owner_portfolio_idx").on(table.ownerUserId, table.portfolioId, table.acquiredOn),
+  unique("portfolio_lot_identity_owner_unique").on(table.id, table.portfolioId, table.ownerUserId),
+]);
+
+export const portfolioLotSale = pgTable("portfolio_lot_sale", {
+  id: text("id").primaryKey(),
+  lotId: text("lot_id").notNull(),
+  portfolioId: text("portfolio_id").notNull(),
+  ownerUserId: text("owner_user_id").notNull(),
+  soldOn: date("sold_on").notNull(),
+  quantity: integer("quantity").notNull(),
+  unitSalePriceRupees: numeric("unit_sale_price_rupees", { precision: 16, scale: 2 }).notNull(),
+  transferExpensesRupees: numeric("transfer_expenses_rupees", { precision: 16, scale: 2 }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  foreignKey({ name: "portfolio_lot_sale_lot_owner_fk",
+    columns: [table.lotId, table.portfolioId, table.ownerUserId],
+    foreignColumns: [portfolioLot.id, portfolioLot.portfolioId, portfolioLot.ownerUserId] }).onDelete("restrict"),
+  index("portfolio_lot_sale_owner_portfolio_idx").on(table.ownerUserId, table.portfolioId, table.soldOn),
+  index("portfolio_lot_sale_lot_idx").on(table.lotId),
 ]);
 
 export const userPreference = pgTable("user_preference", {

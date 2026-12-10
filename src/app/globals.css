@@ -60,6 +60,7 @@ html[data-theme="dark"] input{background:#14231a;color:var(--ink);border-color:v
 .lots-panel .section-head{margin:0 0 15px}
 .lot-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end}
 .lot-form .button-primary{height:41px}
+.lot-form select{height:41px;padding:0 11px;border:1px solid #e1e8e3;border-radius:8px;background:var(--white);color:var(--ink);font:inherit}
 .lot-list{margin-top:16px;display:grid;gap:8px}
 .lot-row{display:flex;align-items:center;gap:14px;padding:11px 0;border-top:1px solid var(--line)}
 .lot-row>div:first-child{flex:1;min-width:0}
@@ -69,5 +70,6 @@ html[data-theme="dark"] input{background:#14231a;color:var(--ink);border-color:v
 .lot-empty{margin:15px 0;color:var(--muted);font-size:11px}
 .lots-panel>.field-help{display:block;margin:15px 0 0}
 html[data-theme="dark"] .collection-create,html[data-theme="dark"] .collection-item,html[data-theme="dark"] .lots-panel{background:var(--white)}
+html[data-theme="dark"] .lot-form select{border-color:var(--line)}
 @media(max-width:750px){.lot-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.lot-form{grid-template-columns:1fr}.lot-row{flex-wrap:wrap}.lot-amount{text-align:left}.lot-row .icon-button{margin-left:auto}.collection-item{flex-wrap:wrap}.collection-private{margin-left:0}}

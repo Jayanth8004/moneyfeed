@@ -10,7 +10,7 @@ Moneyfeed is being built in milestones around real, traceable data. The first-la
 - Consumer-style responsive market overview with explicit unavailable states.
 - Better Auth email/password flow with PostgreSQL, Drizzle, database-backed rate limits, and session management.
 - Password recovery flow wired to a server-side Resend email adapter.
-- Private watchlist and portfolio collections. Users can record and remove their own purchase lots by ISIN, acquisition date, quantity, and cost; the API and database enforce ownership. These records do not claim current holdings or market value.
+- Private watchlist and portfolio collections. Users can record purchase lots and sales against those lots with their own dates, quantities, and prices. The API and database enforce ownership and prevent sales beyond recorded unsold shares. These records do not claim broker-verified holdings or market value.
 - Account-scoped light, dark, and system appearance preference, saved in PostgreSQL and available in Settings.
 - A client-only listed-equity capital-gains estimator with transfer-date rule labels and official-source links; it is a base special-rate estimate, not a final tax return calculation.
 - Checked-in SQL migrations with a transactional migration runner.

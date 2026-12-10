@@ -7,6 +7,7 @@ import * as schema from "../src/db/schema.ts";
 import { createMoneyfeedAuth } from "../src/lib/create-auth.ts";
 import { createPortfolio } from "../src/lib/user-collections.ts";
 import { createPortfolioLotApi } from "../src/lib/portfolio-lot-api.ts";
+import { createPortfolioSaleApi } from "../src/lib/portfolio-sale-api.ts";
 
 const baseURL = "http://localhost:3000";
 
@@ -23,7 +24,14 @@ async function setup() {
       return session ? { userId: session.user.id } : { response: Response.json({ error: "Sign in to continue." }, { status: 401 }) };
     },
   });
-  return { client, database, auth, api };
+  const salesApi = createPortfolioSaleApi({
+    database, expectedOrigin: baseURL, today: () => "2026-12-10",
+    resolveUser: async (request) => {
+      const session = await auth.api.getSession({ headers: request.headers });
+      return session ? { userId: session.user.id } : { response: Response.json({ error: "Sign in to continue." }, { status: 401 }) };
+    },
+  });
+  return { client, database, auth, api, salesApi };
 }
 
 async function signUp(auth, email) {
@@ -75,4 +83,37 @@ test("lot entry rejects anonymous, cross-origin, future-dated and invalid ISIN i
   assert.equal((await api.POST(request("POST", owner.cookie, { ...lot, acquiredOn: "2027-01-01" }), portfolio.id)).status, 400);
   assert.equal((await api.POST(request("POST", owner.cookie, { ...lot, quantity: 0 }), portfolio.id)).status, 400);
   assert.deepEqual((await (await api.GET(request("GET", owner.cookie), portfolio.id)).json()).lots, []);
+});
+
+test("recorded sales use a locked lot, cannot oversell, and remain owner-scoped", async (t) => {
+  const { client, database, auth, api, salesApi } = await setup();
+  t.after(() => client.close());
+  const owner = await signUp(auth, "sale-owner@example.test");
+  const other = await signUp(auth, "sale-other@example.test");
+  const portfolio = await createPortfolio(database, owner.id, "Sales");
+  const otherPortfolio = await createPortfolio(database, other.id, "Sales");
+  const savedLot = (await (await api.POST(request("POST", owner.cookie, lot), portfolio.id)).json()).lot;
+  const sale = { lotId: savedLot.id, soldOn: "2026-04-01", quantity: 4,
+    unitSalePriceRupees: "150.00", transferExpensesRupees: "10.00" };
+  assert.equal((await salesApi.POST(request("POST", other.cookie, sale), portfolio.id)).status, 404);
+  assert.equal((await salesApi.POST(request("POST", owner.cookie, sale, "https://attacker.example"), portfolio.id)).status, 403);
+  assert.equal((await salesApi.POST(request("POST", owner.cookie, { ...sale, soldOn: "2025-03-31" }), portfolio.id)).status, 400);
+  const first = await salesApi.POST(request("POST", owner.cookie, sale), portfolio.id);
+  assert.equal(first.status, 201, await first.clone().text());
+  const saleId = (await first.json()).saleId;
+  const loss = await salesApi.POST(request("POST", owner.cookie, { ...sale, soldOn: "2026-05-01", quantity: 2,
+    unitSalePriceRupees: "100.00", transferExpensesRupees: "0.00" }), portfolio.id);
+  assert.equal(loss.status, 201, await loss.clone().text());
+  const lossId = (await loss.json()).saleId;
+  assert.equal((await salesApi.POST(request("POST", owner.cookie, { ...sale, quantity: 7 }), portfolio.id)).status, 400);
+  const listed = await salesApi.GET(request("GET", owner.cookie), portfolio.id);
+  assert.equal(listed.status, 200);
+  assert.deepEqual((await listed.json()).sales.map((item) => item.gainBeforeTaxRupees), ["108.00", "-41.00"]);
+  assert.equal((await salesApi.GET(request("GET", other.cookie), portfolio.id)).status, 404);
+  assert.deepEqual((await (await salesApi.GET(request("GET", other.cookie), otherPortfolio.id)).json()).sales, []);
+  assert.equal((await api.DELETE(request("DELETE", owner.cookie, { lotId: savedLot.id }), portfolio.id)).status, 409);
+  assert.equal((await salesApi.DELETE(request("DELETE", other.cookie, { saleId }), portfolio.id)).status, 404);
+  assert.equal((await salesApi.DELETE(request("DELETE", owner.cookie, { saleId }), portfolio.id)).status, 200);
+  assert.equal((await salesApi.DELETE(request("DELETE", owner.cookie, { saleId: lossId }), portfolio.id)).status, 200);
+  assert.equal((await api.DELETE(request("DELETE", owner.cookie, { lotId: savedLot.id }), portfolio.id)).status, 200);
 });
