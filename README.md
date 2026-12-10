@@ -12,6 +12,7 @@ Moneyfeed is being built in milestones around real, traceable data. The first-la
 - Password recovery flow wired to a server-side Resend email adapter.
 - Private watchlist and portfolio collections. Watchlists accept user-entered ISIN references and issuer labels, clearly marked as unverified until an approved NSE security master is connected. Users can record purchase lots and sales against those lots with their own dates, quantities, and prices. The API and database enforce ownership and prevent sales beyond recorded unsold shares. These records do not claim broker-verified holdings or market value.
 - Account-scoped light, dark, and system appearance preference, saved in PostgreSQL and available in Settings.
+- An authenticated Settings download of the user's recorded watchlists, lots, sales, and appearance preference in JSON. The export excludes auth secrets and other users' records.
 - A client-only listed-equity capital-gains estimator with transfer-date rule labels and official-source links; it is a base special-rate estimate, not a final tax return calculation.
 - A one-sale handoff from recorded portfolio sales into that estimator. It copies exact user-entered dates and amounts into the same browser tab; STT and other yearly gains still require confirmation.
 - Account-wide recorded-sale totals on the tax page, across Moneyfeed portfolios only; these are not tax due.

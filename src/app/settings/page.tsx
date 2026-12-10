@@ -10,6 +10,7 @@ export default function SettingsPage() {
   const [theme, setTheme] = useState<ThemePreference>("system");
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
+  const [exporting, setExporting] = useState(false);
   useEffect(() => {
     if (!session?.user.id) return;
     let active = true;
@@ -37,6 +38,26 @@ export default function SettingsPage() {
     finally { setSaving(false); }
   }
 
+  async function downloadRecords() {
+    setExporting(true);
+    setNotice("");
+    try {
+      const response = await fetch("/api/account/export", { method: "POST", cache: "no-store" });
+      if (!response.ok) throw new Error("Export unavailable");
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "moneyfeed-records.json";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
+      setNotice("Your Moneyfeed records were downloaded. Keep the file private.");
+    } catch { setNotice("Could not export your records. Try again."); }
+    finally { setExporting(false); }
+  }
+
   return <main className="settings-page">
     <Link className="text-link" href="/">← Moneyfeed Home</Link>
     <div className="settings-card">
@@ -49,6 +70,7 @@ export default function SettingsPage() {
             <span>{value === "system" ? "Use device setting" : `${value[0].toUpperCase()}${value.slice(1)}`}</span>
           </label>)}
         </fieldset>
+        <section className="settings-export"><h2>Your records</h2><p>Download your Moneyfeed watchlists, purchase lots, recorded sales, and appearance preference as JSON. This includes amounts you entered; it is not a broker statement or tax return.</p><button type="button" className="button-secondary" disabled={exporting} onClick={() => void downloadRecords()}>{exporting ? "Preparing…" : "Download my records"}</button></section>
         {notice && <p role="status">{notice}</p>}
       </>}
     </div>
