@@ -117,3 +117,17 @@ test("recorded sales use a locked lot, cannot oversell, and remain owner-scoped"
   assert.equal((await salesApi.DELETE(request("DELETE", owner.cookie, { saleId: lossId }), portfolio.id)).status, 200);
   assert.equal((await api.DELETE(request("DELETE", owner.cookie, { lotId: savedLot.id }), portfolio.id)).status, 200);
 });
+
+test("deleting an account cascades its purchase lots and sales", async (t) => {
+  const { client, database, auth, api, salesApi } = await setup();
+  t.after(() => client.close());
+  const owner = await signUp(auth, "sale-delete@example.test");
+  const portfolio = await createPortfolio(database, owner.id, "Close account");
+  const savedLot = (await (await api.POST(request("POST", owner.cookie, lot), portfolio.id)).json()).lot;
+  const sale = { lotId: savedLot.id, soldOn: "2026-04-01", quantity: 2,
+    unitSalePriceRupees: "150.00", transferExpensesRupees: "0.00" };
+  assert.equal((await salesApi.POST(request("POST", owner.cookie, sale), portfolio.id)).status, 201);
+  await client.query('DELETE FROM "user" WHERE id = $1', [owner.id]);
+  assert.equal((await client.query('SELECT count(*) AS count FROM portfolio_lot_sale')).rows[0].count, 0);
+  assert.equal((await client.query('SELECT count(*) AS count FROM portfolio_lot')).rows[0].count, 0);
+});

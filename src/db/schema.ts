@@ -106,7 +106,7 @@ export const portfolioLotSale = pgTable("portfolio_lot_sale", {
 }, (table) => [
   foreignKey({ name: "portfolio_lot_sale_lot_owner_fk",
     columns: [table.lotId, table.portfolioId, table.ownerUserId],
-    foreignColumns: [portfolioLot.id, portfolioLot.portfolioId, portfolioLot.ownerUserId] }).onDelete("restrict"),
+    foreignColumns: [portfolioLot.id, portfolioLot.portfolioId, portfolioLot.ownerUserId] }).onDelete("cascade"),
   index("portfolio_lot_sale_owner_portfolio_idx").on(table.ownerUserId, table.portfolioId, table.soldOn),
   index("portfolio_lot_sale_lot_idx").on(table.lotId),
 ]);
