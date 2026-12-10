@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Activity, Bookmark, Calculator, Compass, MessageCircle, ShieldCheck, TrendingUp, WalletCards } from "lucide-react";
 import { estimateListedEquityCapitalGains, type ListedEquityTaxEstimate } from "@/tax/listed-equity-estimator";
 import { parseStoredTaxPrefill, TAX_PREFILL_SESSION_KEY } from "@/tax/portfolio-sale-prefill";
+import { planListedEquityGain } from "@/tax/lawful-planning";
 
 const navigation = [
   { label: "Home", href: "/", icon: Compass },
@@ -34,6 +35,7 @@ export function TaxWorkspace() {
   const [form, setForm] = useState(initialForm);
   const [estimate, setEstimate] = useState<ListedEquityTaxEstimate | null>(null);
   const [prefilled, setPrefilled] = useState(false);
+  const planning = planListedEquityGain(estimate);
 
   useEffect(() => {
     let active = true;
@@ -113,7 +115,7 @@ export function TaxWorkspace() {
             </> : <div className="tax-context"><strong>{estimate.status === "requires_context" ? "More tax context is needed" : estimate.status === "unsupported" ? "This transfer is outside the supported rule set" : "Check the entered details"}</strong><p>{estimate.reason}</p></div>}
           </section>}
 
-          <section className="tax-planning-card"><div className="empty-icon"><ShieldCheck size={18} /></div><div className="empty-copy"><strong>Lawful tax planning</strong><p>Potentially eligible capital losses can sometimes be set off or carried forward, subject to the rules for the loss type and timely filing. Earlier-year capital losses keep their original character under the 2025 Act transition rules. Check your return history and get advice before claiming.</p><div className="tax-sources"><a href="https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/set-offcarry-forward-losses?mobile-app=1" target="_blank" rel="noreferrer">Income Tax Department: loss set-off and carry-forward FAQ</a><a href="https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/objective-and-scope-new-act" target="_blank" rel="noreferrer">Income Tax Department: 2025 Act transition FAQ</a><a href="https://www.incometaxindia.gov.in/en/sale-of-shares" target="_blank" rel="noreferrer">Income Tax Department: tax on sale of shares</a></div><p className="field-help">No concealment, sham transactions, or evasion. Rule sources were last reviewed 10 Dec 2026; estimates pause after 90 days without review. Daily source checks flag changes for human review and do not update tax rules automatically.</p></div></section>
+          <section className="tax-planning-card"><div className="empty-icon"><ShieldCheck size={18} /></div><div className="empty-copy"><strong>Lawful tax planning</strong><p>{planning.lossRule}</p><p>{planning.reinvestmentRule}</p><ul className="tax-notices">{planning.reinvestmentChecks.map((check) => <li key={check}>{check}</li>)}</ul><div className="tax-sources">{planning.sources.map((source) => <a href={source.url} target="_blank" rel="noreferrer" key={source.url}>{source.label}</a>)}</div><p className="field-help">These are review prompts, not a relief calculation or a claim of eligibility. No concealment, sham transactions, or evasion. Rules reviewed 10 Dec 2026; estimates pause after 90 days without review. Daily source checks flag changes for human review and do not update tax rules automatically.</p></div></section>
           <p className="footer-note">This tax calculation is not saved. Portfolio purchase and sale records remain in your Moneyfeed account.</p>
         </div>
       </main>

@@ -9,6 +9,7 @@
 - Section 198 applies to qualifying long-term listed-equity gains when its STT conditions are met; gains above the aggregate ₹1,25,000 annual threshold are taxed at 12.5%. The official [income-tax rules for special cases](https://wm.incometaxindia.gov.in/w/determination-of-tax-in-certain-special-cases) describe the Section 198 threshold and the resident individual/HUF basic-exemption adjustment. The statutory [Section 198 text](https://www.incometaxindia.gov.in/w/section-198-76) states the STT-on-acquisition and transfer conditions for equity shares, with exceptions that require separate review.
 - Listed equity is long-term only after a holding period of more than 12 months under the current capital-gains framework. [Income Tax Department, sale of shares](https://www.incometaxindia.gov.in/en/sale-of-shares).
 - For a capital-gains reinvestment example, Section 54F may apply to an eligible individual/HUF transferring a long-term asset other than a residential house and satisfying its home-purchase/construction, ownership, investment, deposit, timing, and cap conditions. It is not a blanket exemption and the app must not recommend it without checking eligibility. [Income Tax Department, Section 54F](https://wmstatic-prd.incometaxindia.gov.in/web/guest/w/section-54f-43).
+- For TY 2026–27 onward, the corresponding residential reinvestment provision is Section 86 of the Income-tax Act, 2025. Current-year short-term capital losses can be set off against capital gains, while long-term losses can be set off only against long-term gains under Section 108(2); Section 111 governs eligible carry-forward for up to eight tax years. [Income-tax Act, 2025, §§86, 108, 111](https://www.incometaxindia.gov.in/documents/20117/43006/Income-tax-Act-2025_2026_2026-08-25_10-41-45_a1d3cd_en.pdf/b6240d88-c54c-d2b6-04ee-5703d0bcde4f).
 
 ## Implemented estimator boundary
 
@@ -20,7 +21,7 @@ The output is explicitly not a final tax bill or TDS estimate. It excludes other
 
 ## Lawful tax planning
 
-The product language is “lawful tax planning” or “tax savings,” never “escaping tax.” The tax page links the Department's FAQs for capital-loss set-off/carry-forward and transition of prior-year losses. Eligibility depends on loss type, source year, return filing and other facts; Moneyfeed does not calculate that relief yet. No concealment, misreporting, sham transactions, or evasion instructions are allowed. Do not describe selling or holding a security as a guaranteed tax-saving or investment outcome.
+The product language is “lawful tax planning” or “tax savings,” never “escaping tax.” The tax page gives sale-specific review prompts for capital-loss set-off/carry-forward and residential reinvestment under current or prior-year law. Eligibility depends on loss type, source year, return filing, ownership, investment and other facts; Moneyfeed does not calculate that relief yet or alter the base estimate for it. No concealment, misreporting, sham transactions, or evasion instructions are allowed. Do not describe selling or holding a security as a guaranteed tax-saving or investment outcome.
 
 ## Rule freshness and publication
 
