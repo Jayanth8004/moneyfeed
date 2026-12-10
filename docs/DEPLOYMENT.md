@@ -6,7 +6,7 @@
 
 1. Choose an HTTPS application host and managed PostgreSQL service. Create separate staging and production databases and credentials. Restrict database ingress and require encrypted connections. Confirm automated backups and perform a restore drill into an isolated database.
 2. Set the variables named in `.env.example` in the host's private secret manager. Generate a unique `BETTER_AUTH_SECRET` for each environment. Set `BETTER_AUTH_URL` to the exact public HTTPS origin. Configure `AUTH_CLIENT_IP_HEADER` only for a header overwritten by the trusted reverse proxy; block direct access to the app server. Configure a verified sender and private Resend key so password recovery works.
-3. Run `npm ci`, `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build` for the release commit. `.github/workflows/quality.yml` is configured to run those checks on pushes and pull requests; its remote execution must be inspected after the workflow is pushed.
+3. Run `npm ci`, `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build` for the release commit. `.github/workflows/quality.yml` runs those checks on pushes and pull requests. Its first GitHub-hosted run [passed for commit `b7a8b8e`](https://github.com/Jayanth8004/moneyfeed/actions/runs/48615886474) on 2026-12-10; inspect the run for each release commit.
 4. Run `npm run deploy:check` in the release environment. It checks required configuration shape without printing values. A pass cannot prove database connectivity, proxy trust, mail delivery, TLS, backups, or provider rights.
 5. Take a database backup and record its restore point. Run `npm run db:migrate` as a one-off deployment job with the production database URL. The runner serializes migrations with a PostgreSQL advisory lock and records applied SQL filenames. Review every pending migration before execution; the runner does not automatically roll back a failed or incompatible schema change.
 6. Deploy the same tested commit. Verify sign-up, sign-in, sign-out, password reset email, user isolation between two test accounts, and the account's portfolio and tax-record screens against the live deployment. Check responses for private data leakage and inspect application logs for errors without copying secrets into tickets.
@@ -22,4 +22,4 @@
 
 ## Unverified gates
 
-The project cannot claim deployment readiness until a production host and database exist, the backup restore and email flow are exercised, the proxy trust boundary is checked, CI runs on GitHub, and approved source rights and product review cover the public financial features.
+The project cannot claim deployment readiness until a production host and database exist, the backup restore and email flow are exercised, the proxy trust boundary is checked, and approved source rights and product review cover the public financial features. CI passed once on GitHub, but must pass on the release commit too.
