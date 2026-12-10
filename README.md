@@ -15,6 +15,7 @@ Moneyfeed is being built in milestones around real, traceable data. Until a mark
 - A client-only listed-equity capital-gains estimator with transfer-date rule labels and official-source links; it is a base special-rate estimate, not a final tax return calculation.
 - Checked-in SQL migrations with a transactional migration runner.
 - A versioned, point-in-time technical feature library for validated daily bars; no signals are published from it yet.
+- A strict portfolio-risk calculation library that abstains when holding histories do not align; it is not yet connected to user holdings or live data.
 - Names-only environment template; secrets stay server-side.
 - Architecture and data-governance proposals in `docs/`.
 
