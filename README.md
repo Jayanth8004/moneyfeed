@@ -14,6 +14,7 @@ Moneyfeed is being built in milestones around real, traceable data. The first-la
 - Account-scoped light, dark, and system appearance preference, saved in PostgreSQL and available in Settings.
 - A client-only listed-equity capital-gains estimator with transfer-date rule labels and official-source links; it is a base special-rate estimate, not a final tax return calculation.
 - A one-sale handoff from recorded portfolio sales into that estimator. It copies exact user-entered dates and amounts into the same browser tab; STT and other yearly gains still require confirmation.
+- Account-wide recorded-sale totals on the tax page, across Moneyfeed portfolios only; these are not tax due.
 - Checked-in SQL migrations with a transactional migration runner.
 - A versioned, point-in-time technical feature library for validated daily bars; no signals are published from it yet.
 - A strict portfolio-risk calculation library that abstains when holding histories do not align; it is not yet connected to user holdings or live data.
@@ -30,6 +31,8 @@ Authentication and account collections require a PostgreSQL database and a priva
 4. Apply the checked-in database migrations with `npm run db:migrate`.
 5. Start the app with `npm run dev` and open `http://localhost:3000`.
 6. Run the local checks with `npm test`, `npm run typecheck`, `npm run lint`, and `npm run build`.
+
+For a production candidate, run `npm run deploy:check` after setting the private environment variables, then follow [the deployment runbook](docs/DEPLOYMENT.md). The preflight checks configuration shape; it cannot validate live services or source rights.
 
 For production, configure `AUTH_CLIENT_IP_HEADER` to a client-IP header that your trusted reverse proxy replaces, restrict direct access to the app server, and optionally list trusted proxy addresses in `AUTH_TRUSTED_PROXIES`. Authentication stays unavailable in production until this is configured. Do not commit `.env` or provider credentials.
 

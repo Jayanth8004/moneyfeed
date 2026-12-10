@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test",
     "db:migrate": "node scripts/migrate.mjs",
+    "deploy:check": "node scripts/deployment-readiness.mjs",
     "tax:check-sources": "node scripts/check-tax-sources.mjs"
   },
   "dependencies": {
