@@ -8,6 +8,7 @@ Moneyfeed is being built in milestones around real, traceable data. The first-la
 
 - Next.js App Router with TypeScript.
 - Consumer-style responsive market overview with explicit unavailable states.
+- A Markets search path that checks the stored NSE security master only when a verified agreement permits display; no actual instrument feed is loaded yet.
 - Better Auth email/password flow with PostgreSQL, Drizzle, database-backed rate limits, and session management.
 - Password recovery flow wired to a server-side Resend email adapter.
 - Private watchlist and portfolio collections. Watchlists accept user-entered ISIN references and issuer labels, clearly marked as unverified until an approved NSE security master is connected. Users can record purchase lots and sales against those lots with their own dates, quantities, and prices. The API and database enforce ownership and prevent sales beyond recorded unsold shares. These records do not claim broker-verified holdings or market value.
@@ -22,7 +23,7 @@ Moneyfeed is being built in milestones around real, traceable data. The first-la
 - Names-only environment template; secrets stay server-side.
 - Architecture and data-governance proposals in `docs/`.
 
-Authentication and account collections require a PostgreSQL database and a private Better Auth secret. Password recovery also requires a Resend API key and verified sender address. Market search, verified instrument identity, current market values, prices, news, signals, portfolio calculations, and assistant responses remain unavailable until their provider and methodology milestones are implemented and validated.
+Authentication and account collections require a PostgreSQL database and a private Better Auth secret. Password recovery also requires a Resend API key and verified sender address. Live market search and verified instrument identity remain unavailable until a permitted master feed is loaded. Current market values, prices, news, signals, portfolio calculations, and assistant responses remain unavailable until their provider and methodology milestones are implemented and validated.
 
 ## Setup
 

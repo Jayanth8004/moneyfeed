@@ -13,7 +13,7 @@ type CollectionKind = "watchlists" | "portfolios";
 
 const navigation = [
   { label: "Home", href: "/", icon: Compass },
-  { label: "Markets", icon: TrendingUp },
+  { label: "Markets", href: "/markets", icon: TrendingUp },
   { label: "Watchlist", href: "/watchlist", icon: Bookmark },
   { label: "My Portfolio", href: "/portfolio", icon: WalletCards },
   { label: "Tax", href: "/tax", icon: Calculator },

@@ -80,6 +80,8 @@ html[data-theme="dark"] input{background:#14231a;color:var(--ink);border-color:v
 .annual-summary{display:grid;gap:8px;margin:12px 0}
 .tax-records-card{margin-top:18px;padding:20px;border:1px solid var(--line);border-radius:13px;background:var(--white);box-shadow:var(--shadow)}
 .tax-records-card h2{margin:0 0 6px;font:750 16px Manrope,sans-serif}
+.markets-search{display:flex;align-items:end;gap:12px;margin:20px 0}.markets-search .field-label{flex:1;max-width:530px}.markets-search .button-primary{height:41px}.markets-search input{height:41px;padding:0 11px;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--ink)}
+@media(max-width:650px){.markets-search{align-items:stretch;flex-direction:column}.markets-search .button-primary{align-self:flex-start}}
 .annual-summary-row{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:12px;padding:12px;border:1px solid var(--line);border-radius:9px}
 .annual-summary-row strong,.annual-summary-row span{display:block;font-size:11px}
 .annual-summary-row span{margin-bottom:5px;color:var(--muted);font-size:10px}

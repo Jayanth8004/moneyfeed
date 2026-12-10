@@ -7,7 +7,7 @@ import { authClient } from "@/lib/auth-client";
 
 const nav = [
   { label: "Home", icon: Compass },
-  { label: "Markets", icon: TrendingUp },
+  { label: "Markets", href: "/markets", icon: TrendingUp },
   { label: "Watchlist", href: "/watchlist", icon: Bookmark },
   { label: "My Portfolio", href: "/portfolio", icon: WalletCards },
   { label: "Tax", href: "/tax", icon: Calculator },
@@ -28,7 +28,6 @@ const signalGroups = [
 
 export function Dashboard({ today }: { today: string }) {
   const [active, setActive] = useState("Home");
-  const [query, setQuery] = useState("");
   const [notice, setNotice] = useState("");
   const { data: session } = authClient.useSession();
 
@@ -58,7 +57,7 @@ export function Dashboard({ today }: { today: string }) {
         <header className="topbar">
           <div className="crumb">Moneyfeed <span style={{ color: "#c0c8c3", padding: "0 8px" }}>/</span> <strong>{active}</strong></div>
           <div className="top-actions">
-            <label className="search-box"><Search size={15} /><input value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Search NSE securities" placeholder="Search NSE securities" style={{ border: 0, outline: 0, width: "100%", background: "transparent", color: "var(--ink)", fontSize: 11 }} /></label>
+            <form className="search-box" action="/markets" method="get"><Search size={15} /><input name="q" aria-label="Search NSE securities" placeholder="Search NSE securities" style={{ border: 0, outline: 0, width: "100%", background: "transparent", color: "var(--ink)", fontSize: 11 }} /></form>
             <button className="icon-button" aria-label="Notifications"><Bell size={16} /></button>
           </div>
         </header>
@@ -70,7 +69,6 @@ export function Dashboard({ today }: { today: string }) {
           </section>
 
           <div className="data-note"><LockKeyhole size={14} /><span>Live market and news feeds aren’t connected yet. Nothing on this page is simulated.</span></div>
-          {query.trim() && <div className="data-note" style={{ marginTop: 9 }}><Search size={14} /><span>Security search is unavailable until the NSE instrument source is configured.</span></div>}
           {notice && <div className="data-note" style={{ marginTop: 9 }}><Sparkles size={14} /><span>{notice}</span></div>}
 
           <section>
