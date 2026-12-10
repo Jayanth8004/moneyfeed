@@ -6,6 +6,8 @@ import { Activity, Bookmark, Calculator, Compass, MessageCircle, ShieldCheck, Tr
 import { estimateListedEquityCapitalGains, type ListedEquityTaxEstimate } from "@/tax/listed-equity-estimator";
 import { parseStoredTaxPrefill, TAX_PREFILL_SESSION_KEY } from "@/tax/portfolio-sale-prefill";
 import { planListedEquityGain } from "@/tax/lawful-planning";
+import { authClient } from "@/lib/auth-client";
+import type { RecordedYearSummary } from "@/tax/recorded-sale-summary";
 
 const navigation = [
   { label: "Home", href: "/", icon: Compass },
@@ -32,10 +34,29 @@ function rupees(value: string) {
 }
 
 export function TaxWorkspace() {
+  const { data: session, isPending: sessionPending } = authClient.useSession();
   const [form, setForm] = useState(initialForm);
   const [estimate, setEstimate] = useState<ListedEquityTaxEstimate | null>(null);
   const [prefilled, setPrefilled] = useState(false);
+  const [recordedYears, setRecordedYears] = useState<RecordedYearSummary[]>([]);
+  const [recordsLoadedFor, setRecordsLoadedFor] = useState<string | null>(null);
+  const [recordsError, setRecordsError] = useState(false);
   const planning = planListedEquityGain(estimate);
+
+  useEffect(() => {
+    if (!session?.user.id) return;
+    const ownerId = session.user.id;
+    let cancelled = false;
+    void fetch("/api/tax/recorded-sales", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Records unavailable");
+        return response.json() as Promise<{ years: RecordedYearSummary[] }>;
+      })
+      .then((result) => { if (!cancelled) { setRecordedYears(result.years); setRecordsError(false); } })
+      .catch(() => { if (!cancelled) setRecordsError(true); })
+      .finally(() => { if (!cancelled) setRecordsLoadedFor(ownerId); });
+    return () => { cancelled = true; };
+  }, [session?.user.id]);
 
   useEffect(() => {
     let active = true;
@@ -87,6 +108,16 @@ export function TaxWorkspace() {
 
           <div className="data-note"><Calculator size={14} /><span>This is an estimate of income tax on a gain. It is not a broker TDS calculation. STT and broker charges are separate.</span></div>
           {prefilled && <div className="data-note tax-prefill-note"><Calculator size={14} /><span>Dates and amounts came from one recorded sale. Confirm the cost and transfer expenses, STT on your contract notes, and all other qualifying gains for this tax year before calculating.</span></div>}
+
+          <section className="tax-records-card" aria-label="Recorded sale totals across Moneyfeed portfolios">
+            <div><p className="eyebrow">YOUR RECORDED SALES</p><h2>One view across your portfolios</h2><p className="field-help">Arithmetic gains and losses from sales you entered in Moneyfeed. This excludes other brokers, unrecorded trades, STT eligibility, tax adjustments, and any final tax due.</p></div>
+            {sessionPending ? <p className="field-help">Checking your account…</p> : !session ?
+              <p className="field-help"><Link href="/login">Sign in</Link> to see your recorded sales.</p> : recordsLoadedFor !== session.user.id ?
+              <p className="field-help">Loading recorded sales…</p> : recordsError ?
+              <p className="collection-notice">Recorded sales are temporarily unavailable.</p> : recordedYears.length === 0 ?
+              <p className="field-help">No sales are recorded in your Moneyfeed portfolios yet.</p> :
+              <div className="annual-summary">{recordedYears.map((year) => <div className="annual-summary-row" key={year.yearLabel}><div><strong>{year.yearLabel}</strong><span>{year.saleCount} recorded sale{year.saleCount === 1 ? "" : "s"}</span></div><div><span>Gains</span><strong>{rupees(year.grossGainsRupees)}</strong></div><div><span>Losses</span><strong>{rupees(year.grossLossesRupees)}</strong></div><div><span>Net arithmetic</span><strong>{rupees(year.netGainOrLossRupees)}</strong></div></div>)}</div>}
+          </section>
 
           <form className="tax-form" onSubmit={calculate}>
             <div className="tax-form-grid">

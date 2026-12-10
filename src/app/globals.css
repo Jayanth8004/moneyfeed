@@ -77,6 +77,8 @@ html[data-theme="dark"] input{background:#14231a;color:var(--ink);border-color:v
 .csv-preview th,.csv-preview td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left}
 .csv-preview th{position:sticky;top:0;background:var(--white)}
 .annual-summary{display:grid;gap:8px;margin:12px 0}
+.tax-records-card{margin-top:18px;padding:20px;border:1px solid var(--line);border-radius:13px;background:var(--white);box-shadow:var(--shadow)}
+.tax-records-card h2{margin:0 0 6px;font:750 16px Manrope,sans-serif}
 .annual-summary-row{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:12px;padding:12px;border:1px solid var(--line);border-radius:9px}
 .annual-summary-row strong,.annual-summary-row span{display:block;font-size:11px}
 .annual-summary-row span{margin-bottom:5px;color:var(--muted);font-size:10px}

@@ -10,6 +10,7 @@ import { createPortfolioLotApi } from "../src/lib/portfolio-lot-api.ts";
 import { createPortfolioSaleApi } from "../src/lib/portfolio-sale-api.ts";
 import { createPortfolioLotImportApi } from "../src/lib/portfolio-lot-import-api.ts";
 import { prefillFromPortfolioSale } from "../src/tax/portfolio-sale-prefill.ts";
+import { createTaxRecordsApi } from "../src/lib/tax-records-api.ts";
 
 const baseURL = "http://localhost:3000";
 
@@ -114,6 +115,23 @@ test("recorded sales use a locked lot, cannot oversell, and remain owner-scoped"
     unitSalePriceRupees: "100.00", transferExpensesRupees: "0.00" }), portfolio.id);
   assert.equal(loss.status, 201, await loss.clone().text());
   const lossId = (await loss.json()).saleId;
+  const recordsApi = createTaxRecordsApi({ database, resolveUser: async (incoming) => {
+    const session = await auth.api.getSession({ headers: incoming.headers });
+    return session ? { userId: session.user.id } : { response: Response.json({ error: "Sign in to continue." }, { status: 401 }) };
+  } });
+  assert.equal((await recordsApi.GET(request("GET", ""))).status, 401);
+  assert.deepEqual((await (await recordsApi.GET(request("GET", other.cookie))).json()).years, []);
+  assert.deepEqual((await (await recordsApi.GET(request("GET", owner.cookie))).json()).years, [{
+    yearLabel: "Tax Year 2026-27", saleCount: 2, grossGainsRupees: "108.00",
+    grossLossesRupees: "41.00", netGainOrLossRupees: "67.00",
+  }]);
+  const secondPortfolio = await createPortfolio(database, owner.id, "Other account");
+  const secondLot = (await (await api.POST(request("POST", owner.cookie, lot), secondPortfolio.id)).json()).lot;
+  assert.equal((await salesApi.POST(request("POST", owner.cookie, { ...sale, lotId: secondLot.id }), secondPortfolio.id)).status, 201);
+  assert.deepEqual((await (await recordsApi.GET(request("GET", owner.cookie))).json()).years, [{
+    yearLabel: "Tax Year 2026-27", saleCount: 3, grossGainsRupees: "216.00",
+    grossLossesRupees: "41.00", netGainOrLossRupees: "175.00",
+  }]);
   assert.equal((await salesApi.POST(request("POST", owner.cookie, { ...sale, quantity: 7 }), portfolio.id)).status, 400);
   const listed = await salesApi.GET(request("GET", owner.cookie), portfolio.id);
   assert.equal(listed.status, 200);
