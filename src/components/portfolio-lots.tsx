@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { prefillFromPortfolioSale, TAX_PREFILL_SESSION_KEY } from "@/tax/portfolio-sale-prefill";
+import { PortfolioCsvImport } from "@/components/portfolio-csv-import";
 
 type Lot = {
   id: string;
@@ -175,6 +176,13 @@ export function PortfolioLots({ portfolioId, portfolioName, ownerUserId }: {
     }
   }
 
+  async function reloadLots() {
+    const response = await fetch(path, { cache: "no-store" });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Holdings unavailable.");
+    setLots(data.lots as Lot[]);
+  }
+
   return <section className="lots-panel" aria-label={`Holdings in ${portfolioName}`}>
     <div className="section-head"><div><h2 className="section-title">{portfolioName} · purchase lots</h2><p className="section-sub">Entered by you. ISIN format is checked; listing and prices are not verified.</p></div></div>
     <form className="lot-form" onSubmit={addLot}>
@@ -185,6 +193,7 @@ export function PortfolioLots({ portfolioId, portfolioName, ownerUserId }: {
       <label className="field-label">Cost per share (₹)<input required inputMode="decimal" pattern="[0-9]+(\.[0-9]{1,2})?" placeholder="From your contract note" value={form.unitCostRupees} onChange={(event) => setForm((current) => ({ ...current, unitCostRupees: event.target.value }))} /></label>
       <button className="button-primary" type="submit" disabled={saving}><Plus size={14} />{saving ? "Saving…" : "Add lot"}</button>
     </form>
+    <PortfolioCsvImport path={path} onImported={reloadLots} />
     {notice && <p className="collection-notice" role="status">{notice}</p>}
     {loading ? <p className="lot-empty">Loading holdings…</p> : lots.length === 0 ? <p className="lot-empty">No purchase lots recorded yet.</p> :
       <div className="lot-list">{lots.map((lot) => <div className="lot-row" key={lot.id}><div><strong>{lot.issuerLabel}</strong><span>{lot.isin} · Acquired {lot.acquiredOn}</span></div><div className="lot-amount"><strong>{salesLoaded ? `${remaining(lot).toLocaleString("en-IN")} recorded unsold` : `${lot.quantity.toLocaleString("en-IN")} purchased`} shares</strong><span>{rupees(lot.unitCostRupees)} per share · your input</span></div><button type="button" className="icon-button" aria-label={`Remove ${lot.issuerLabel} lot acquired ${lot.acquiredOn}`} disabled={removingId === lot.id} onClick={() => void removeLot(lot.id)}><Trash2 size={15} /></button></div>)}</div>}

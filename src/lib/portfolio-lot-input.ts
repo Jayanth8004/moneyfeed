@@ -41,5 +41,6 @@ export function parsePortfolioLotInput(value: unknown, today: string): Portfolio
       typeof acquiredOn !== "string" || !validDate(acquiredOn, today) ||
       typeof quantity !== "number" || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 2_147_483_647 ||
       typeof unitCostRupees !== "string" || !/^\d{1,14}(?:\.\d{1,2})?$/.test(unitCostRupees)) return null;
-  return { isin, issuerLabel, acquiredOn, quantity, unitCostRupees };
+  const [whole, paise = ""] = unitCostRupees.split(".");
+  return { isin, issuerLabel, acquiredOn, quantity, unitCostRupees: `${BigInt(whole)}.${paise.padEnd(2, "0")}` };
 }

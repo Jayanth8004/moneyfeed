@@ -69,6 +69,13 @@ html[data-theme="dark"] input{background:#14231a;color:var(--ink);border-color:v
 .lot-amount{text-align:right}.lot-row .icon-button{flex:none}
 .lot-empty{margin:15px 0;color:var(--muted);font-size:11px}
 .lots-panel>.field-help{display:block;margin:15px 0 0}
+.csv-import{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.csv-import>.field-label{display:block;max-width:450px;margin:12px 0}
+.csv-import code{overflow-wrap:anywhere}
+.csv-preview{max-height:260px;overflow:auto;margin:12px 0;border:1px solid var(--line);border-radius:8px}
+.csv-preview table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}
+.csv-preview th,.csv-preview td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left}
+.csv-preview th{position:sticky;top:0;background:var(--white)}
 .tax-prefill-note{margin-top:10px}
 html[data-theme="dark"] .collection-create,html[data-theme="dark"] .collection-item,html[data-theme="dark"] .lots-panel{background:var(--white)}
 html[data-theme="dark"] .lot-form select{border-color:var(--line)}

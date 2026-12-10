@@ -8,6 +8,7 @@ import { createMoneyfeedAuth } from "../src/lib/create-auth.ts";
 import { createPortfolio } from "../src/lib/user-collections.ts";
 import { createPortfolioLotApi } from "../src/lib/portfolio-lot-api.ts";
 import { createPortfolioSaleApi } from "../src/lib/portfolio-sale-api.ts";
+import { createPortfolioLotImportApi } from "../src/lib/portfolio-lot-import-api.ts";
 import { prefillFromPortfolioSale } from "../src/tax/portfolio-sale-prefill.ts";
 
 const baseURL = "http://localhost:3000";
@@ -32,7 +33,14 @@ async function setup() {
       return session ? { userId: session.user.id } : { response: Response.json({ error: "Sign in to continue." }, { status: 401 }) };
     },
   });
-  return { client, database, auth, api, salesApi };
+  const importApi = createPortfolioLotImportApi({
+    database, expectedOrigin: baseURL, today: () => "2026-12-10",
+    resolveUser: async (request) => {
+      const session = await auth.api.getSession({ headers: request.headers });
+      return session ? { userId: session.user.id } : { response: Response.json({ error: "Sign in to continue." }, { status: 401 }) };
+    },
+  });
+  return { client, database, auth, api, salesApi, importApi };
 }
 
 async function signUp(auth, email) {
@@ -136,4 +144,28 @@ test("deleting an account cascades its purchase lots and sales", async (t) => {
   await client.query('DELETE FROM "user" WHERE id = $1', [owner.id]);
   assert.equal((await client.query('SELECT count(*) AS count FROM portfolio_lot_sale')).rows[0].count, 0);
   assert.equal((await client.query('SELECT count(*) AS count FROM portfolio_lot')).rows[0].count, 0);
+});
+
+test("CSV batch import is owner-scoped, atomic, and rejects repeat imports", async (t) => {
+  const { client, database, auth, api, importApi } = await setup();
+  t.after(() => client.close());
+  const owner = await signUp(auth, "import-owner@example.test");
+  const other = await signUp(auth, "import-other@example.test");
+  const portfolio = await createPortfolio(database, owner.id, "Imported");
+  const second = { ...lot, acquiredOn: "2025-05-01", quantity: 5 };
+  const importRequest = (cookie, rows, origin = baseURL) => request("POST", cookie, { rows }, origin);
+
+  assert.equal((await importApi.POST(importRequest("", [lot]), portfolio.id)).status, 401);
+  assert.equal((await importApi.POST(importRequest(other.cookie, [lot]), portfolio.id)).status, 404);
+  assert.equal((await importApi.POST(importRequest(owner.cookie, [lot], "https://attacker.example"), portfolio.id)).status, 403);
+  assert.equal((await importApi.POST(importRequest(owner.cookie, [lot, { ...second, quantity: 0 }]), portfolio.id)).status, 400);
+  assert.deepEqual((await (await api.GET(request("GET", owner.cookie), portfolio.id)).json()).lots, []);
+
+  const saved = await importApi.POST(importRequest(owner.cookie, [lot, second]), portfolio.id);
+  assert.equal(saved.status, 201, await saved.clone().text());
+  assert.equal((await saved.json()).imported, 2);
+  assert.equal((await (await api.GET(request("GET", owner.cookie), portfolio.id)).json()).lots.length, 2);
+  assert.equal((await importApi.POST(importRequest(owner.cookie, [lot]), portfolio.id)).status, 409);
+  assert.equal((await importApi.POST(importRequest(owner.cookie, [{ ...lot, unitCostRupees: "120.5" }]), portfolio.id)).status, 409);
+  assert.equal((await (await api.GET(request("GET", owner.cookie), portfolio.id)).json()).lots.length, 2);
 });
