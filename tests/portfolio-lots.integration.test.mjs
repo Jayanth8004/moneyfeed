@@ -8,6 +8,7 @@ import { createMoneyfeedAuth } from "../src/lib/create-auth.ts";
 import { createPortfolio } from "../src/lib/user-collections.ts";
 import { createPortfolioLotApi } from "../src/lib/portfolio-lot-api.ts";
 import { createPortfolioSaleApi } from "../src/lib/portfolio-sale-api.ts";
+import { prefillFromPortfolioSale } from "../src/tax/portfolio-sale-prefill.ts";
 
 const baseURL = "http://localhost:3000";
 
@@ -108,7 +109,12 @@ test("recorded sales use a locked lot, cannot oversell, and remain owner-scoped"
   assert.equal((await salesApi.POST(request("POST", owner.cookie, { ...sale, quantity: 7 }), portfolio.id)).status, 400);
   const listed = await salesApi.GET(request("GET", owner.cookie), portfolio.id);
   assert.equal(listed.status, 200);
-  assert.deepEqual((await listed.json()).sales.map((item) => item.gainBeforeTaxRupees), ["108.00", "-41.00"]);
+  const listedSales = (await listed.json()).sales;
+  assert.deepEqual(listedSales.map((item) => item.gainBeforeTaxRupees), ["108.00", "-41.00"]);
+  assert.deepEqual(prefillFromPortfolioSale(listedSales[0]), {
+    acquiredOn: "2025-04-01", transferredOn: "2026-04-01", acquisitionCostRupees: "482.00",
+    saleProceedsRupees: "600.00", transferExpensesRupees: "10.00",
+  });
   assert.equal((await salesApi.GET(request("GET", other.cookie), portfolio.id)).status, 404);
   assert.deepEqual((await (await salesApi.GET(request("GET", other.cookie), otherPortfolio.id)).json()).sales, []);
   assert.equal((await api.DELETE(request("DELETE", owner.cookie, { lotId: savedLot.id }), portfolio.id)).status, 409);

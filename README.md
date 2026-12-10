@@ -13,6 +13,7 @@ Moneyfeed is being built in milestones around real, traceable data. The first-la
 - Private watchlist and portfolio collections. Users can record purchase lots and sales against those lots with their own dates, quantities, and prices. The API and database enforce ownership and prevent sales beyond recorded unsold shares. These records do not claim broker-verified holdings or market value.
 - Account-scoped light, dark, and system appearance preference, saved in PostgreSQL and available in Settings.
 - A client-only listed-equity capital-gains estimator with transfer-date rule labels and official-source links; it is a base special-rate estimate, not a final tax return calculation.
+- A one-sale handoff from recorded portfolio sales into that estimator. It copies exact user-entered dates and amounts into the same browser tab; STT and other yearly gains still require confirmation.
 - Checked-in SQL migrations with a transactional migration runner.
 - A versioned, point-in-time technical feature library for validated daily bars; no signals are published from it yet.
 - A strict portfolio-risk calculation library that abstains when holding histories do not align; it is not yet connected to user holdings or live data.

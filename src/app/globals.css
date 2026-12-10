@@ -69,6 +69,7 @@ html[data-theme="dark"] input{background:#14231a;color:var(--ink);border-color:v
 .lot-amount{text-align:right}.lot-row .icon-button{flex:none}
 .lot-empty{margin:15px 0;color:var(--muted);font-size:11px}
 .lots-panel>.field-help{display:block;margin:15px 0 0}
+.tax-prefill-note{margin-top:10px}
 html[data-theme="dark"] .collection-create,html[data-theme="dark"] .collection-item,html[data-theme="dark"] .lots-panel{background:var(--white)}
 html[data-theme="dark"] .lot-form select{border-color:var(--line)}
 @media(max-width:750px){.lot-form{grid-template-columns:repeat(2,minmax(0,1fr))}}

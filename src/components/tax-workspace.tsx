@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Activity, Bookmark, Calculator, Compass, MessageCircle, ShieldCheck, TrendingUp, WalletCards } from "lucide-react";
 import { estimateListedEquityCapitalGains, type ListedEquityTaxEstimate } from "@/tax/listed-equity-estimator";
+import { parseStoredTaxPrefill, TAX_PREFILL_SESSION_KEY } from "@/tax/portfolio-sale-prefill";
 
 const navigation = [
   { label: "Home", href: "/", icon: Compass },
@@ -32,6 +33,27 @@ function rupees(value: string) {
 export function TaxWorkspace() {
   const [form, setForm] = useState(initialForm);
   const [estimate, setEstimate] = useState<ListedEquityTaxEstimate | null>(null);
+  const [prefilled, setPrefilled] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      try {
+        const saved = sessionStorage.getItem(TAX_PREFILL_SESSION_KEY);
+        if (!saved) return;
+        sessionStorage.removeItem(TAX_PREFILL_SESSION_KEY);
+        const prefill = parseStoredTaxPrefill(JSON.parse(saved));
+        if (prefill) {
+          setForm((current) => ({ ...current, ...prefill }));
+          setPrefilled(true);
+        }
+      } catch {
+        // Manual entry remains available if session storage is disabled or malformed.
+      }
+    });
+    return () => { active = false; };
+  }, []);
 
   function update<K extends keyof typeof initialForm>(key: K, value: (typeof initialForm)[K]) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -62,6 +84,7 @@ export function TaxWorkspace() {
           <section className="welcome"><div><p className="eyebrow">TAX ESTIMATOR</p><h1>Understand tax on a share sale</h1><p>Estimate the special-rate income-tax component for one listed-equity sale.</p></div></section>
 
           <div className="data-note"><Calculator size={14} /><span>This is an estimate of income tax on a gain. It is not a broker TDS calculation. STT and broker charges are separate.</span></div>
+          {prefilled && <div className="data-note tax-prefill-note"><Calculator size={14} /><span>Dates and amounts came from one recorded sale. Confirm the cost and transfer expenses, STT on your contract notes, and all other qualifying gains for this tax year before calculating.</span></div>}
 
           <form className="tax-form" onSubmit={calculate}>
             <div className="tax-form-grid">
@@ -91,7 +114,7 @@ export function TaxWorkspace() {
           </section>}
 
           <section className="tax-planning-card"><div className="empty-icon"><ShieldCheck size={18} /></div><div className="empty-copy"><strong>Lawful tax planning</strong><p>Potentially eligible capital losses can sometimes be set off or carried forward, subject to the rules for the loss type and timely filing. Earlier-year capital losses keep their original character under the 2025 Act transition rules. Check your return history and get advice before claiming.</p><div className="tax-sources"><a href="https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/set-offcarry-forward-losses?mobile-app=1" target="_blank" rel="noreferrer">Income Tax Department: loss set-off and carry-forward FAQ</a><a href="https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/objective-and-scope-new-act" target="_blank" rel="noreferrer">Income Tax Department: 2025 Act transition FAQ</a><a href="https://www.incometaxindia.gov.in/en/sale-of-shares" target="_blank" rel="noreferrer">Income Tax Department: tax on sale of shares</a></div><p className="field-help">No concealment, sham transactions, or evasion. Rule sources were last reviewed 10 Dec 2026; estimates pause after 90 days without review. Daily source checks flag changes for human review and do not update tax rules automatically.</p></div></section>
-          <p className="footer-note">Your entries stay in this browser and are not saved to your Moneyfeed account.</p>
+          <p className="footer-note">This tax calculation is not saved. Portfolio purchase and sale records remain in your Moneyfeed account.</p>
         </div>
       </main>
     </div>

@@ -14,6 +14,8 @@
 
 `src/tax/listed-equity-estimator.ts` currently supports only listed-equity gains transferred on or after 23 July 2024. It calculates a base special-rate income-tax component for a single sale using acquisition cost, sale proceeds, transfer expenses, holding dates, STT confirmations, and the user's other net qualifying long-term equity gains for that tax year. For transfers from 1 April 2026 it labels the Income-tax Act, 2025 and Tax Year; earlier transfers use the Income-tax Act, 1961 and FY/AY labels.
 
+From My Portfolio, a recorded sale can prefill one estimator form. `src/tax/portfolio-sale-prefill.ts` multiplies unit prices by sold shares in integer paise, passes acquisition/sale dates and total transfer expenses through short-lived same-tab browser storage, and validates the stored value before use. The handoff never assumes STT eligibility or other qualifying gains; the user must review those fields. It also cannot verify acquisition fees, corporate actions, contract-note accuracy, or tax lot selection. The prefill is removed from browser storage when the tax page reads it, and the calculation is not saved to the account.
+
 The output is explicitly not a final tax bill or TDS estimate. It excludes other income, basic-exemption adjustments, surcharge, cess, rebates, loss set-off/carry-forward, tax credits, treaty/residency cases, special taxpayer categories, corporate actions/cost-basis reconstruction, and return-form calculations. STT and broker charges are separate from income tax and must be checked against the broker contract note. Unsupported STT cases return a context-required state rather than an invented rate.
 
 ## Lawful tax planning

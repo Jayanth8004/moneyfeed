@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Plus, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { prefillFromPortfolioSale, TAX_PREFILL_SESSION_KEY } from "@/tax/portfolio-sale-prefill";
 
 type Lot = {
   id: string;
@@ -18,7 +20,9 @@ type Sale = {
   soldOn: string;
   quantity: number;
   unitSalePriceRupees: string;
+  unitCostRupees: string;
   transferExpensesRupees: string;
+  acquiredOn: string;
   issuerLabel: string;
   isin: string;
   gainBeforeTaxRupees: string;
@@ -38,6 +42,7 @@ export function PortfolioLots({ portfolioId, portfolioName, ownerUserId }: {
   portfolioName: string;
   ownerUserId: string;
 }) {
+  const router = useRouter();
   const [lots, setLots] = useState<Lot[]>([]);
   const [sales, setSales] = useState<Sale[]>([]);
   const [form, setForm] = useState(initialForm);
@@ -156,6 +161,20 @@ export function PortfolioLots({ portfolioId, portfolioName, ownerUserId }: {
     }
   }
 
+  function estimateSaleTax(sale: Sale) {
+    const prefill = prefillFromPortfolioSale(sale);
+    if (!prefill) {
+      setNotice("This sale cannot be transferred to the tax form. Check its recorded amounts.");
+      return;
+    }
+    try {
+      sessionStorage.setItem(TAX_PREFILL_SESSION_KEY, JSON.stringify(prefill));
+      router.push("/tax");
+    } catch {
+      setNotice("The browser could not open the tax form with this sale. You can enter it manually on the Tax page.");
+    }
+  }
+
   return <section className="lots-panel" aria-label={`Holdings in ${portfolioName}`}>
     <div className="section-head"><div><h2 className="section-title">{portfolioName} · purchase lots</h2><p className="section-sub">Entered by you. ISIN format is checked; listing and prices are not verified.</p></div></div>
     <form className="lot-form" onSubmit={addLot}>
@@ -180,7 +199,7 @@ export function PortfolioLots({ portfolioId, portfolioName, ownerUserId }: {
         <button className="button-primary" type="submit" disabled={savingSale}><Plus size={14} />{savingSale ? "Saving…" : "Record sale"}</button>
       </form>
     </>}
-    {salesLoaded && sales.length > 0 && <><div className="section-head"><div><h2 className="section-title">Recorded sales</h2><p className="section-sub">Gain or loss before tax, based only on your entered cost, sale price, and transfer expenses.</p></div></div><div className="lot-list">{sales.map((sale) => <div className="lot-row" key={sale.id}><div><strong>{sale.issuerLabel}</strong><span>{sale.isin} · Sold {sale.soldOn} · {sale.quantity.toLocaleString("en-IN")} shares</span></div><div className="lot-amount"><strong>{rupees(sale.gainBeforeTaxRupees)} gain/loss</strong><span>{rupees(sale.unitSalePriceRupees)} per share · {rupees(sale.transferExpensesRupees)} expenses</span></div><button type="button" className="icon-button" aria-label={`Remove sale of ${sale.issuerLabel} on ${sale.soldOn}`} disabled={removingSaleId === sale.id} onClick={() => void removeSale(sale.id)}><Trash2 size={15} /></button></div>)}</div></>}
+    {salesLoaded && sales.length > 0 && <><div className="section-head"><div><h2 className="section-title">Recorded sales</h2><p className="section-sub">Gain or loss before tax, based only on your entered cost, sale price, and transfer expenses.</p></div></div><div className="lot-list">{sales.map((sale) => <div className="lot-row" key={sale.id}><div><strong>{sale.issuerLabel}</strong><span>{sale.isin} · Sold {sale.soldOn} · {sale.quantity.toLocaleString("en-IN")} shares</span></div><div className="lot-amount"><strong>{rupees(sale.gainBeforeTaxRupees)} gain/loss</strong><span>{rupees(sale.unitSalePriceRupees)} per share · {rupees(sale.transferExpensesRupees)} expenses</span></div><button type="button" className="button-secondary" onClick={() => estimateSaleTax(sale)}>Estimate tax</button><button type="button" className="icon-button" aria-label={`Remove sale of ${sale.issuerLabel} on ${sale.soldOn}`} disabled={removingSaleId === sale.id} onClick={() => void removeSale(sale.id)}><Trash2 size={15} /></button></div>)}</div></>}
     <p className="field-help">This ledger uses your inputs. It does not verify NSE listing, contract notes, acquisition fees, splits, bonuses, or other corporate actions. Recorded unsold shares are not a broker balance or market value; realized gain/loss is not a final tax calculation.</p>
   </section>;
 }
