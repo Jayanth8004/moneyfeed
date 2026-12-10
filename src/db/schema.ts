@@ -62,6 +62,21 @@ export const watchlist = pgTable("watchlist", {
 }, (table) => [
   index("watchlist_owner_user_id_idx").on(table.ownerUserId),
   unique("watchlist_owner_name_unique").on(table.ownerUserId, table.name),
+  unique("watchlist_id_owner_unique").on(table.id, table.ownerUserId),
+]);
+
+export const watchlistItem = pgTable("watchlist_item", {
+  id: text("id").primaryKey(),
+  watchlistId: text("watchlist_id").notNull(),
+  ownerUserId: text("owner_user_id").notNull(),
+  isin: text("isin").notNull(),
+  issuerLabel: text("issuer_label").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  foreignKey({ name: "watchlist_item_owner_fk", columns: [table.watchlistId, table.ownerUserId],
+    foreignColumns: [watchlist.id, watchlist.ownerUserId] }).onDelete("cascade"),
+  unique("watchlist_item_isin_unique").on(table.watchlistId, table.isin),
+  index("watchlist_item_owner_idx").on(table.ownerUserId, table.watchlistId),
 ]);
 
 export const portfolio = pgTable("portfolio", {

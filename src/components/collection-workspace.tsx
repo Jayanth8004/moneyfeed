@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Activity, Bookmark, BriefcaseBusiness, Calculator, Compass, LogOut, MessageCircle, Plus, ShieldCheck, TrendingUp, WalletCards } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { PortfolioLots } from "@/components/portfolio-lots";
+import { WatchlistItems } from "@/components/watchlist-items";
 
 type Collection = { id: string; name: string; createdAt: string; updatedAt: string };
 type CollectionKind = "watchlists" | "portfolios";
@@ -28,6 +29,7 @@ export function CollectionWorkspace({ kind }: { kind: CollectionKind }) {
   const [loadedUserId, setLoadedUserId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [selectedPortfolioId, setSelectedPortfolioId] = useState<string | null>(null);
+  const [selectedWatchlistId, setSelectedWatchlistId] = useState<string | null>(null);
   const title = kind === "watchlists" ? "Watchlist" : "My Portfolio";
   const apiPath = `/api/${kind}`;
   const loading = sessionPending || Boolean(session && loadedUserId !== session.user.id);
@@ -103,12 +105,13 @@ export function CollectionWorkspace({ kind }: { kind: CollectionKind }) {
               <section className="collection-list" aria-labelledby="collection-list-title">
                 <div className="section-head"><div><h2 className="section-title" id="collection-list-title">Your {kind}</h2><p className="section-sub">Private to your Moneyfeed account</p></div></div>
                 {loading ? <div className="portfolio-panel collection-state">Loading your saved items…</div> : visibleCollections.length === 0 ? (
-                  <div className="portfolio-panel collection-state"><div className="empty-icon">{kind === "watchlists" ? <Bookmark size={18} /> : <WalletCards size={18} />}</div><div className="empty-copy"><strong>{kind === "watchlists" ? "No watchlists yet" : "No portfolios yet"}</strong><p>{kind === "watchlists" ? "Create a watchlist above. Add securities when the verified NSE universe is connected." : "Create a portfolio above to record your own purchase lots."}</p></div></div>
+                  <div className="portfolio-panel collection-state"><div className="empty-icon">{kind === "watchlists" ? <Bookmark size={18} /> : <WalletCards size={18} />}</div><div className="empty-copy"><strong>{kind === "watchlists" ? "No watchlists yet" : "No portfolios yet"}</strong><p>{kind === "watchlists" ? "Create a watchlist above to save your own ISIN references." : "Create a portfolio above to record your own purchase lots."}</p></div></div>
                 ) : (
-                  <div className="collection-items">{visibleCollections.map((item) => <article className="collection-item" key={item.id}><div className="empty-icon">{kind === "watchlists" ? <Bookmark size={17} /> : <WalletCards size={17} />}</div><div className="empty-copy"><strong>{item.name}</strong><p>{kind === "watchlists" ? "No securities added yet." : "Record purchase lots from your statements."}</p></div>{kind === "portfolios" && <button type="button" className="button-secondary" onClick={() => setSelectedPortfolioId((current) => current === item.id ? null : item.id)} aria-expanded={selectedPortfolioId === item.id}>{selectedPortfolioId === item.id ? "Close" : "View lots"}</button>}<span className="collection-private">Private</span></article>)}</div>
+                  <div className="collection-items">{visibleCollections.map((item) => <article className="collection-item" key={item.id}><div className="empty-icon">{kind === "watchlists" ? <Bookmark size={17} /> : <WalletCards size={17} />}</div><div className="empty-copy"><strong>{item.name}</strong><p>{kind === "watchlists" ? "User-entered ISINs. No verified market data yet." : "Record purchase lots from your statements."}</p></div>{kind === "portfolios" ? <button type="button" className="button-secondary" onClick={() => setSelectedPortfolioId((current) => current === item.id ? null : item.id)} aria-expanded={selectedPortfolioId === item.id}>{selectedPortfolioId === item.id ? "Close" : "View lots"}</button> : <button type="button" className="button-secondary" onClick={() => setSelectedWatchlistId((current) => current === item.id ? null : item.id)} aria-expanded={selectedWatchlistId === item.id}>{selectedWatchlistId === item.id ? "Close" : "View entries"}</button>}<span className="collection-private">Private</span></article>)}</div>
                 )}
               </section>
               {kind === "portfolios" && session && selectedPortfolioId && visibleCollections.some((item) => item.id === selectedPortfolioId) && <PortfolioLots key={selectedPortfolioId} portfolioId={selectedPortfolioId} portfolioName={visibleCollections.find((item) => item.id === selectedPortfolioId)!.name} ownerUserId={session.user.id} />}
+              {kind === "watchlists" && session && selectedWatchlistId && visibleCollections.some((item) => item.id === selectedWatchlistId) && <WatchlistItems key={`${session.user.id}:${selectedWatchlistId}`} watchlistId={selectedWatchlistId} watchlistName={visibleCollections.find((item) => item.id === selectedWatchlistId)!.name} ownerUserId={session.user.id} />}
             </>
           )}
         </div>
