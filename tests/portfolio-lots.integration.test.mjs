@@ -1,0 +1,78 @@
+import assert from "node:assert/strict";
+import { readdir, readFile } from "node:fs/promises";
+import { test } from "node:test";
+import { PGlite } from "@electric-sql/pglite";
+import { drizzle } from "drizzle-orm/pglite";
+import * as schema from "../src/db/schema.ts";
+import { createMoneyfeedAuth } from "../src/lib/create-auth.ts";
+import { createPortfolio } from "../src/lib/user-collections.ts";
+import { createPortfolioLotApi } from "../src/lib/portfolio-lot-api.ts";
+
+const baseURL = "http://localhost:3000";
+
+async function setup() {
+  const client = new PGlite();
+  const files = (await readdir(new URL("../drizzle/", import.meta.url))).filter((name) => /^\d+.*\.sql$/.test(name)).sort();
+  for (const file of files) await client.exec((await readFile(new URL(`../drizzle/${file}`, import.meta.url), "utf8")).replaceAll("--> statement-breakpoint", ""));
+  const database = drizzle(client, { schema });
+  const auth = createMoneyfeedAuth(database, { secret: "test-only-secret-not-used-outside-this-isolated-test", baseURL, sendEmail: async () => {} });
+  const api = createPortfolioLotApi({
+    database, expectedOrigin: baseURL, today: () => "2026-12-10",
+    resolveUser: async (request) => {
+      const session = await auth.api.getSession({ headers: request.headers });
+      return session ? { userId: session.user.id } : { response: Response.json({ error: "Sign in to continue." }, { status: 401 }) };
+    },
+  });
+  return { client, database, auth, api };
+}
+
+async function signUp(auth, email) {
+  const response = await auth.handler(new Request(`${baseURL}/api/auth/sign-up/email`, {
+    method: "POST", headers: { origin: baseURL, "content-type": "application/json", "x-forwarded-for": "203.0.113.20" },
+    body: JSON.stringify({ email, name: "Test Owner", password: "Correct-Horse-Battery-12!" }),
+  }));
+  assert.equal(response.status, 200);
+  const cookie = response.headers.getSetCookie().map((value) => value.split(";", 1)[0]).join("; ");
+  const session = await auth.api.getSession({ headers: new Headers({ cookie }) });
+  return { id: session.user.id, cookie };
+}
+
+const lot = { isin: "INE002A01018", issuerLabel: "User-entered issuer", acquiredOn: "2025-04-01", quantity: 10, unitCostRupees: "120.50" };
+const request = (method, cookie, body, origin = baseURL) => new Request(`${baseURL}/api/portfolios/lots`, {
+  method, headers: { cookie, origin, "content-type": "application/json" },
+  ...(body ? { body: JSON.stringify(body) } : {}),
+});
+
+test("portfolio lots are private to the owner and can be removed only by the owner", async (t) => {
+  const { client, database, auth, api } = await setup();
+  t.after(() => client.close());
+  const first = await signUp(auth, "lot-owner@example.test");
+  const second = await signUp(auth, "lot-other@example.test");
+  const firstPortfolio = await createPortfolio(database, first.id, "My shares");
+  const secondPortfolio = await createPortfolio(database, second.id, "My shares");
+
+  const created = await api.POST(request("POST", first.cookie, lot), firstPortfolio.id);
+  assert.equal(created.status, 201, await created.clone().text());
+  const saved = (await created.json()).lot;
+  assert.equal(saved.isin, lot.isin);
+  assert.equal(saved.unitCostRupees, lot.unitCostRupees);
+  assert.equal((await (await api.GET(request("GET", first.cookie), firstPortfolio.id)).json()).lots.length, 1);
+  assert.equal((await api.GET(request("GET", second.cookie), firstPortfolio.id)).status, 404);
+  assert.deepEqual((await (await api.GET(request("GET", second.cookie), secondPortfolio.id)).json()).lots, []);
+  assert.equal((await api.DELETE(request("DELETE", second.cookie, { lotId: saved.id }), firstPortfolio.id)).status, 404);
+  assert.equal((await api.DELETE(request("DELETE", first.cookie, { lotId: saved.id }), firstPortfolio.id)).status, 200);
+  assert.deepEqual((await (await api.GET(request("GET", first.cookie), firstPortfolio.id)).json()).lots, []);
+});
+
+test("lot entry rejects anonymous, cross-origin, future-dated and invalid ISIN input", async (t) => {
+  const { client, database, auth, api } = await setup();
+  t.after(() => client.close());
+  const owner = await signUp(auth, "lot-guard@example.test");
+  const portfolio = await createPortfolio(database, owner.id, "Guarded");
+  assert.equal((await api.GET(request("GET", ""), portfolio.id)).status, 401);
+  assert.equal((await api.POST(request("POST", owner.cookie, lot, "https://attacker.example"), portfolio.id)).status, 403);
+  assert.equal((await api.POST(request("POST", owner.cookie, { ...lot, isin: "INE002A01019" }), portfolio.id)).status, 400);
+  assert.equal((await api.POST(request("POST", owner.cookie, { ...lot, acquiredOn: "2027-01-01" }), portfolio.id)).status, 400);
+  assert.equal((await api.POST(request("POST", owner.cookie, { ...lot, quantity: 0 }), portfolio.id)).status, 400);
+  assert.deepEqual((await (await api.GET(request("GET", owner.cookie), portfolio.id)).json()).lots, []);
+});

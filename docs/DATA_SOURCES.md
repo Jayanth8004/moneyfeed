@@ -63,6 +63,8 @@ For research and backtests, retain what was knowable at each decision time: hist
 
 If imports are implemented, validate format, currency, units, duplicate instruments, and dates; preview mappings and require explicit resolution of ambiguity. Keep imported holdings private to the owner, encrypt sensitive stored values where appropriate, restrict logs, support deletion, and never use private portfolio data to train shared models without explicit, informed authorization.
 
+Manual purchase lots now use user-entered ISIN, issuer label, acquisition date, positive integer share count, and non-negative unit cost. ISIN checksum validation confirms syntax only; it does not verify the issuer or NSE listing. A composite portfolio-owner foreign key and owner-scoped API queries prevent one account from attaching or reading another account's lots. The UI identifies these as purchase records, not current holdings: sales, corporate actions, dividends, current prices, portfolio value, and tax lot disposal are not reconciled yet.
+
 ## Unavailability behavior
 
 - Unknown/ambiguous instrument: ask the user to select the intended listed security.

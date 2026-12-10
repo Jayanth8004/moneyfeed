@@ -10,7 +10,7 @@ Moneyfeed is being built in milestones around real, traceable data. The first-la
 - Consumer-style responsive market overview with explicit unavailable states.
 - Better Auth email/password flow with PostgreSQL, Drizzle, database-backed rate limits, and session management.
 - Password recovery flow wired to a server-side Resend email adapter.
-- Private watchlist and portfolio collections, with owner-scoped APIs and explicit empty states until instruments and holdings can be backed by verified data.
+- Private watchlist and portfolio collections. Users can record and remove their own purchase lots by ISIN, acquisition date, quantity, and cost; the API and database enforce ownership. These records do not claim current holdings or market value.
 - Account-scoped light, dark, and system appearance preference, saved in PostgreSQL and available in Settings.
 - A client-only listed-equity capital-gains estimator with transfer-date rule labels and official-source links; it is a base special-rate estimate, not a final tax return calculation.
 - Checked-in SQL migrations with a transactional migration runner.
@@ -19,7 +19,7 @@ Moneyfeed is being built in milestones around real, traceable data. The first-la
 - Names-only environment template; secrets stay server-side.
 - Architecture and data-governance proposals in `docs/`.
 
-Authentication and account collections require a PostgreSQL database and a private Better Auth secret. Password recovery also requires a Resend API key and verified sender address. Market search, instrument entries, holdings, prices, news, signals, portfolio calculations, and assistant responses remain unavailable until their provider and methodology milestones are implemented and validated.
+Authentication and account collections require a PostgreSQL database and a private Better Auth secret. Password recovery also requires a Resend API key and verified sender address. Market search, verified instrument identity, current holdings and values, prices, news, signals, portfolio calculations, and assistant responses remain unavailable until their provider and methodology milestones are implemented and validated.
 
 ## Setup
 

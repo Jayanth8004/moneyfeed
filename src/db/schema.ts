@@ -73,6 +73,23 @@ export const portfolio = pgTable("portfolio", {
 }, (table) => [
   index("portfolio_owner_user_id_idx").on(table.ownerUserId),
   unique("portfolio_owner_name_unique").on(table.ownerUserId, table.name),
+  unique("portfolio_id_owner_unique").on(table.id, table.ownerUserId),
+]);
+
+export const portfolioLot = pgTable("portfolio_lot", {
+  id: text("id").primaryKey(),
+  portfolioId: text("portfolio_id").notNull(),
+  ownerUserId: text("owner_user_id").notNull(),
+  isin: text("isin").notNull(),
+  issuerLabel: text("issuer_label").notNull(),
+  acquiredOn: date("acquired_on").notNull(),
+  quantity: integer("quantity").notNull(),
+  unitCostRupees: numeric("unit_cost_rupees", { precision: 16, scale: 2 }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  foreignKey({ name: "portfolio_lot_portfolio_owner_fk",
+    columns: [table.portfolioId, table.ownerUserId], foreignColumns: [portfolio.id, portfolio.ownerUserId] }).onDelete("cascade"),
+  index("portfolio_lot_owner_portfolio_idx").on(table.ownerUserId, table.portfolioId, table.acquiredOn),
 ]);
 
 export const userPreference = pgTable("user_preference", {
