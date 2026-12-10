@@ -34,6 +34,51 @@ test("portfolio risk calculates aligned daily rebalanced returns and labels its 
   assert.equal(result.dailyReturns[2].value, 0);
   assert.ok(result.annualizedVolatility > 0);
   assert.equal(result.maximumDrawdown, 0);
+  assert.equal(result.annualizedDownsideDeviation, 0);
+  assert.equal(result.sectorWeights, null);
+  assert.equal(result.sharpeRatio, null);
+  assert.equal(result.beta, null);
+});
+
+test("risk uses observed downside returns, declared sectors, risk-free rate, and aligned benchmark", () => {
+  const benchmark = [bar("TEST-ONLY-INDEX", 1, 100), bar("TEST-ONLY-INDEX", 2, 110),
+    bar("TEST-ONLY-INDEX", 3, 99), bar("TEST-ONLY-INDEX", 4, 108.9)];
+  const input = request();
+  input.holdings[0].sector = "Energy";
+  input.holdings[1].sector = "Energy";
+  input.annualRiskFreeRate = 0.05;
+  input.benchmark = { instrumentId: "TEST-ONLY-INDEX", bars: benchmark };
+  const result = calculatePortfolioRisk(input);
+  assert.equal(result.status, "ready");
+  assert.deepEqual(result.sectorWeights, [{ sector: "Energy", weight: 1 }]);
+  assert.equal(result.largestSectorWeight, 1);
+  assert.equal(result.annualRiskFreeRate, 0.05);
+  assert.equal(result.benchmarkInstrumentId, "TEST-ONLY-INDEX");
+  assert.ok(Number.isFinite(result.sharpeRatio));
+  assert.ok(Number.isFinite(result.beta));
+  assert.ok(Math.abs(result.benchmarkCorrelation) <= 1 + 1e-12);
+
+  const falling = request([bar("TEST-ONLY-A", 1, 100), bar("TEST-ONLY-A", 2, 90),
+    bar("TEST-ONLY-A", 3, 81), bar("TEST-ONLY-A", 4, 72.9)], second);
+  const fallingRisk = calculatePortfolioRisk(falling);
+  assert.equal(fallingRisk.status, "ready");
+  assert.ok(fallingRisk.annualizedDownsideDeviation > 0);
+  assert.ok(fallingRisk.maximumDrawdown < 0);
+});
+
+test("benchmark measures abstain when benchmark history is missing or constant", () => {
+  const input = request();
+  input.benchmark = { instrumentId: "TEST-ONLY-INDEX", bars: [bar("TEST-ONLY-INDEX", 1, 100)] };
+  assert.equal(calculatePortfolioRisk(input).status, "unavailable");
+  input.benchmark.bars = [1, 2, 3, 4].map((day) => bar("TEST-ONLY-INDEX", day, 100));
+  const flat = calculatePortfolioRisk(input);
+  assert.equal(flat.status, "ready");
+  assert.equal(flat.beta, null);
+  assert.equal(flat.benchmarkCorrelation, null);
+  input.benchmark.bars[3] = bar("TEST-ONLY-INDEX", 4, 110, { retrievedAt: "2025-01-06T00:00:00Z" });
+  assert.equal(calculatePortfolioRisk(input).status, "unavailable");
+  input.annualRiskFreeRate = Number.NaN;
+  assert.equal(calculatePortfolioRisk(input).status, "unavailable");
 });
 
 test("a missing holding date, mixed price basis, or unavailable bar blocks all portfolio risk", () => {
