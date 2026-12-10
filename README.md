@@ -2,7 +2,7 @@
 
 **Global market intelligence and portfolio decision support for Indian investors.**
 
-Moneyfeed is being built in milestones around real, traceable data. Until a market-data or news provider is configured, the interface clearly reports unavailable data and does not display sample prices, headlines, model probabilities, returns, or portfolio values.
+Moneyfeed is being built in milestones around real, traceable data. The first-launch market-data budget is ₹0. Until a provider grants written rights for public, multi-user use, the interface clearly reports unavailable data and does not display sample prices, headlines, model probabilities, returns, or portfolio values.
 
 ## Current foundation
 
@@ -31,3 +31,5 @@ Authentication and account collections require a PostgreSQL database and a priva
 6. Run the local checks with `npm test`, `npm run typecheck`, `npm run lint`, and `npm run build`.
 
 For production, configure `AUTH_CLIENT_IP_HEADER` to a client-IP header that your trusted reverse proxy replaces, restrict direct access to the app server, and optionally list trusted proxy addresses in `AUTH_TRUSTED_PROXIES`. Authentication stays unavailable in production until this is configured. Do not commit `.env` or provider credentials.
+
+For independent news-metadata retention, configure `NEWS_RETENTION_CRON_SECRET` (at least 32 random characters) in the app and the matching GitHub Actions repository secret, plus the `MONEYFEED_URL` Actions secret containing the production HTTPS origin. Set the repository variable `MONEYFEED_DEPLOYED=true` after deployment; the scheduled workflow then calls the protected endpoint daily and fails visibly if a secret or the app is unavailable. No news is stored until a licensed source is configured.
