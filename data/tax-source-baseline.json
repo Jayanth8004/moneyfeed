@@ -15,6 +15,21 @@
       "id": "new_act_transition",
       "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/objective-and-scope-new-act",
       "sha256": "f0c3fe62b7df072c224604f1c61b8ac5ec41b346a6e16fefb84743e0722b1b33"
+    },
+    {
+      "id": "capital_loss_guidance",
+      "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/set-offcarry-forward-losses?mobile-app=1",
+      "sha256": "92b87d1455607b314b864c6086ceb0924561e4fef269aa7a3df00b26995864c8"
+    },
+    {
+      "id": "residential_reinvestment_1961",
+      "url": "https://www.incometaxindia.gov.in/w/section-54f-43",
+      "sha256": "20b6abdfc45ee06647c19a370d98f54baea11a13f8d17a3a081abe016db07d77"
+    },
+    {
+      "id": "income_tax_act_2025_index",
+      "url": "https://www.incometaxindia.gov.in/income-tax-act-202511",
+      "sha256": "84c72ff2e68e5da98875c426769655377593fe96779a680a461c6d974b23586d"
     }
   ]
 }

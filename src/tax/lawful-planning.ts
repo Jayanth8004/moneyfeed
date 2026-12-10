@@ -32,7 +32,7 @@ export function planListedEquityGain(estimate: ListedEquityTaxEstimate | null): 
     sources: [
       { label: "2025 Act §§108, 111 and 86", url: CURRENT_ACT_SOURCE },
       { label: "Income Tax Department transition FAQ", url: TRANSITION_SOURCE },
-      { label: "1961 Act §54F", url: "https://wmstatic-prd.incometaxindia.gov.in/web/guest/w/section-54f-43" },
+      { label: "1961 Act §54F", url: "https://www.incometaxindia.gov.in/w/section-54f-43" },
       { label: "Return filing and loss carry-forward", url: "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/set-offcarry-forward-losses?mobile-app=1" },
     ],
   };

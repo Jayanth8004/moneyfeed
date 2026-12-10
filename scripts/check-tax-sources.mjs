@@ -9,6 +9,9 @@ const sources = [
   { id: "listed_equity_short_term", url: "https://www.incometaxindia.gov.in/w/section-196-76", expected: "section 196" },
   { id: "listed_equity_long_term", url: "https://www.incometaxindia.gov.in/w/section-198-76", expected: "section 198" },
   { id: "new_act_transition", url: "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/objective-and-scope-new-act", expected: "objective and scope of the new act" },
+  { id: "capital_loss_guidance", url: "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/set-offcarry-forward-losses?mobile-app=1", expected: "set off" },
+  { id: "residential_reinvestment_1961", url: "https://www.incometaxindia.gov.in/w/section-54f-43", expected: "section 54f" },
+  { id: "income_tax_act_2025_index", url: "https://www.incometaxindia.gov.in/income-tax-act-202511", expected: "income-tax act, 2025" },
 ];
 
 function normalizePage(html) {
