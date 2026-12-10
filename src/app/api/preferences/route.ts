@@ -2,6 +2,7 @@ import { db } from "@/db";
 import { isResponse, requireUser } from "@/lib/require-user";
 import { getTheme, setTheme } from "@/lib/user-preferences";
 import { validTheme } from "@/lib/theme-preference";
+import { readBoundedJson } from "@/lib/bounded-json";
 
 const headers = { "Cache-Control": "no-store" };
 
@@ -24,10 +25,12 @@ export async function PUT(request: Request) {
   if (!db) return Response.json({ error: "Storage is not configured yet." }, { status: 503, headers });
   const user = await requireUser(request);
   if (isResponse(user)) return user.response;
-  let body: unknown;
-  try { body = await request.json(); } catch {
+  const parsed = await readBoundedJson(request, 16_384);
+  if (parsed.status === "too_large") return Response.json({ error: "Request body is too large." }, { status: 413, headers });
+  if (parsed.status === "invalid") {
     return Response.json({ error: "Request body must be valid JSON." }, { status: 400, headers });
   }
+  const body = parsed.value;
   const theme = body && typeof body === "object" && "theme" in body ? body.theme : undefined;
   if (!validTheme(theme)) return Response.json({ error: "Choose light, dark, or system." }, { status: 400, headers });
   try {

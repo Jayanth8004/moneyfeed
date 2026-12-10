@@ -2,6 +2,7 @@ import type { db } from "@/db";
 import { ownerHasPortfolio } from "@/lib/portfolio-lots";
 import { createPortfolioSale, deletePortfolioSale, listPortfolioSales } from "@/lib/portfolio-sales";
 import { parsePortfolioSaleInput } from "@/lib/portfolio-sale-input";
+import { readBoundedJson } from "@/lib/bounded-json";
 
 type Database = NonNullable<typeof db>;
 type UserResult = { userId: string } | { response: Response };
@@ -45,10 +46,12 @@ export function createPortfolioSaleApi(options: {
     try {
       const user = await context(request, portfolioId);
       if ("response" in user) return user.response;
-      let body: unknown;
-      try { body = await request.json(); } catch {
+      const parsed = await readBoundedJson(request, 16_384);
+      if (parsed.status === "too_large") return Response.json({ error: "Request body is too large." }, { status: 413, headers });
+      if (parsed.status === "invalid") {
         return Response.json({ error: "Request body must be valid JSON." }, { status: 400, headers });
       }
+      const body = parsed.value;
       const input = parsePortfolioSaleInput(body, (options.today ?? (() => new Date().toISOString().slice(0, 10)))());
       if (!input) return Response.json({ error: "Check the sale date, share count, proceeds, and expenses." }, { status: 400, headers });
       const result = await createPortfolioSale(options.database!, user.userId, portfolioId, input);
@@ -70,10 +73,12 @@ export function createPortfolioSaleApi(options: {
     try {
       const user = await context(request, portfolioId);
       if ("response" in user) return user.response;
-      let body: unknown;
-      try { body = await request.json(); } catch {
+      const parsed = await readBoundedJson(request, 16_384);
+      if (parsed.status === "too_large") return Response.json({ error: "Request body is too large." }, { status: 413, headers });
+      if (parsed.status === "invalid") {
         return Response.json({ error: "Request body must be valid JSON." }, { status: 400, headers });
       }
+      const body = parsed.value;
       const saleId = body && typeof body === "object" && "saleId" in body ? body.saleId : null;
       if (typeof saleId !== "string" || !/^[0-9a-f-]{36}$/i.test(saleId)) {
         return Response.json({ error: "A valid sale ID is required." }, { status: 400, headers });

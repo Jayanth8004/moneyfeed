@@ -96,6 +96,13 @@ test("collection HTTP handlers reject anonymous and cross-origin requests and ig
   }));
   assert.equal(crossOrigin.status, 403);
 
+  const oversized = await api.POST(new Request(`${baseURL}/api/watchlists`, {
+    method: "POST",
+    headers: { origin: baseURL, cookie: firstUser.cookie, "content-type": "application/json" },
+    body: JSON.stringify({ name: "Private list", padding: "x".repeat(17_000) }),
+  }));
+  assert.equal(oversized.status, 413);
+
   const created = await api.POST(new Request(`${baseURL}/api/watchlists`, {
     method: "POST",
     headers: { origin: baseURL, cookie: firstUser.cookie, "content-type": "application/json" },

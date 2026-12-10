@@ -2,6 +2,7 @@ import type { db } from "@/db";
 import { createPortfolioLot, deletePortfolioLot, listPortfolioLots, ownerHasPortfolio } from "@/lib/portfolio-lots";
 import { parsePortfolioLotInput } from "@/lib/portfolio-lot-input";
 import { databaseErrorCode } from "@/lib/collection-guards";
+import { readBoundedJson } from "@/lib/bounded-json";
 
 type Database = NonNullable<typeof db>;
 type UserResult = { userId: string } | { response: Response };
@@ -45,10 +46,12 @@ export function createPortfolioLotApi(options: {
     try {
       const user = await context(request, portfolioId);
       if ("response" in user) return user.response;
-      let body: unknown;
-      try { body = await request.json(); } catch {
+      const parsed = await readBoundedJson(request, 16_384);
+      if (parsed.status === "too_large") return Response.json({ error: "Request body is too large." }, { status: 413, headers });
+      if (parsed.status === "invalid") {
         return Response.json({ error: "Request body must be valid JSON." }, { status: 400, headers });
       }
+      const body = parsed.value;
       const input = parsePortfolioLotInput(body, (options.today ?? (() => new Date().toISOString().slice(0, 10)))());
       if (!input) return Response.json({ error: "Check the ISIN, issuer, date, quantity, and cost." }, { status: 400, headers });
       const lot = await createPortfolioLot(options.database!, user.userId, portfolioId, input);
@@ -65,10 +68,12 @@ export function createPortfolioLotApi(options: {
     try {
       const user = await context(request, portfolioId);
       if ("response" in user) return user.response;
-      let body: unknown;
-      try { body = await request.json(); } catch {
+      const parsed = await readBoundedJson(request, 16_384);
+      if (parsed.status === "too_large") return Response.json({ error: "Request body is too large." }, { status: 413, headers });
+      if (parsed.status === "invalid") {
         return Response.json({ error: "Request body must be valid JSON." }, { status: 400, headers });
       }
+      const body = parsed.value;
       const lotId = body && typeof body === "object" && "lotId" in body ? body.lotId : null;
       if (typeof lotId !== "string" || !/^[0-9a-f-]{36}$/i.test(lotId)) {
         return Response.json({ error: "A valid holding ID is required." }, { status: 400, headers });

@@ -4,6 +4,7 @@ import { and, eq } from "drizzle-orm";
 import { parsePortfolioLotInput } from "./portfolio-lot-input";
 import { PORTFOLIO_CSV_MAX_ROWS } from "./portfolio-csv";
 import { ownerHasPortfolio } from "./portfolio-lots";
+import { readBoundedJson } from "./bounded-json";
 
 type Database = NonNullable<typeof db>;
 type UserResult = { userId: string } | { response: Response };
@@ -25,12 +26,10 @@ export function createPortfolioLotImportApi(options: {
       if ("response" in user) return user.response;
       if (!await ownerHasPortfolio(options.database, user.userId, portfolioId))
         return Response.json({ error: "Portfolio not found." }, { status: 404, headers });
-      if (Number(request.headers.get("content-length")) > 100_000)
-        return Response.json({ error: "Import is too large." }, { status: 413, headers });
-      const raw = await request.text();
-      if (raw.length > 100_000) return Response.json({ error: "Import is too large." }, { status: 413, headers });
-      let body: unknown;
-      try { body = JSON.parse(raw); } catch { return Response.json({ error: "Request body must be valid JSON." }, { status: 400, headers }); }
+      const parsed = await readBoundedJson(request, 100_000);
+      if (parsed.status === "too_large") return Response.json({ error: "Import is too large." }, { status: 413, headers });
+      if (parsed.status === "invalid") return Response.json({ error: "Request body must be valid JSON." }, { status: 400, headers });
+      const body = parsed.value;
       const candidates = body && typeof body === "object" && "rows" in body ? body.rows : null;
       if (!Array.isArray(candidates) || candidates.length < 1 || candidates.length > PORTFOLIO_CSV_MAX_ROWS)
         return Response.json({ error: "Import between 1 and 100 purchase lots." }, { status: 400, headers });
