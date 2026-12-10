@@ -18,6 +18,8 @@ Before training, specify the eligible NSE universe and historical membership, de
 - Fit imputation, scaling, selection, dimensionality reduction, and calibration only within each training fold.
 - Keep a lineage record for source data, transformations, feature code/version, and cutoff.
 
+The current `daily-v1` library in `src/quant/technical-features.ts` computes selected price and volume indicators from validated daily bars. It excludes same-day bars and bars retrieved after the cutoff, rejects mixed adjustment bases, and returns null for indicators lacking their required observations. The library is not connected to live provider data, a trading calendar, a model, or the user interface. Backfilled bars retrieved today cannot be treated as available at an earlier historical cutoff. Corporate-action and source-correction policies must be validated before these features can support a published signal or backtest.
+
 ## Evaluation protocol
 
 Use chronological walk-forward evaluation, with a final untouched holdout. Apply purge/embargo where overlapping forward labels could contaminate folds. Establish naive, class-prior, and relevant market/sector-aware baselines before comparing models. Tune only within training/validation periods. Report sample sizes, date coverage, class balance, missingness, coverage/abstention, precision/recall by class, balanced accuracy, rank/decision metrics as appropriate, calibration, turnover, and cost-sensitive results. Include confidence intervals or uncertainty estimates and performance by regime/sector where sample sizes allow.
