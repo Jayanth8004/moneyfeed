@@ -1,0 +1,31 @@
+# Moneyfeed
+
+**Global market intelligence and portfolio decision support for Indian investors.**
+
+Moneyfeed is being built in milestones around real, traceable data. Until a market-data or news provider is configured, the interface clearly reports unavailable data and does not display sample prices, headlines, model probabilities, returns, or portfolio values.
+
+## Current foundation
+
+- Next.js App Router with TypeScript.
+- Consumer-style responsive market overview with explicit unavailable states.
+- Better Auth email/password flow with PostgreSQL, Drizzle, database-backed rate limits, and session management.
+- Password recovery flow wired to a server-side Resend email adapter.
+- Private watchlist and portfolio collections, with owner-scoped APIs and explicit empty states until instruments and holdings can be backed by verified data.
+- Account-scoped light, dark, and system appearance preference, saved in PostgreSQL and available in Settings.
+- A client-only listed-equity capital-gains estimator with transfer-date rule labels and official-source links; it is a base special-rate estimate, not a final tax return calculation.
+- Checked-in SQL migrations with a transactional migration runner.
+- Names-only environment template; secrets stay server-side.
+- Architecture and data-governance proposals in `docs/`.
+
+Authentication and account collections require a PostgreSQL database and a private Better Auth secret. Password recovery also requires a Resend API key and verified sender address. Market search, instrument entries, holdings, prices, news, signals, portfolio calculations, and assistant responses remain unavailable until their provider and methodology milestones are implemented and validated.
+
+## Setup
+
+1. Install Node.js 20.9 or newer.
+2. Copy `.env.example` to `.env` and set `DATABASE_URL`, `BETTER_AUTH_SECRET` (at least 32 high-entropy characters), and `BETTER_AUTH_URL`.
+3. Install packages with `npm install`.
+4. Apply the checked-in database migrations with `npm run db:migrate`.
+5. Start the app with `npm run dev` and open `http://localhost:3000`.
+6. Run the local checks with `npm test`, `npm run typecheck`, `npm run lint`, and `npm run build`.
+
+For production, configure `AUTH_CLIENT_IP_HEADER` to a client-IP header that your trusted reverse proxy replaces, restrict direct access to the app server, and optionally list trusted proxy addresses in `AUTH_TRUSTED_PROXIES`. Authentication stays unavailable in production until this is configured. Do not commit `.env` or provider credentials.

@@ -1,0 +1,99 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import Link from "next/link";
+import { Activity, Bookmark, Calculator, Compass, MessageCircle, ShieldCheck, TrendingUp, WalletCards } from "lucide-react";
+import { estimateListedEquityCapitalGains, type ListedEquityTaxEstimate } from "@/tax/listed-equity-estimator";
+
+const navigation = [
+  { label: "Home", href: "/", icon: Compass },
+  { label: "Markets", icon: TrendingUp },
+  { label: "Watchlist", href: "/watchlist", icon: Bookmark },
+  { label: "My Portfolio", href: "/portfolio", icon: WalletCards },
+  { label: "Tax", href: "/tax", icon: Calculator },
+  { label: "AI Assistant", icon: MessageCircle },
+];
+
+const initialForm = {
+  acquiredOn: "",
+  transferredOn: "",
+  acquisitionCostRupees: "",
+  saleProceedsRupees: "",
+  transferExpensesRupees: "0.00",
+  sttPaidAtAcquisition: false,
+  sttPaidAtTransfer: false,
+  otherQualifyingAnnualLtcgRupees: "",
+};
+
+function rupees(value: string) {
+  return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(Number(value));
+}
+
+export function TaxWorkspace() {
+  const [form, setForm] = useState(initialForm);
+  const [estimate, setEstimate] = useState<ListedEquityTaxEstimate | null>(null);
+
+  function update<K extends keyof typeof initialForm>(key: K, value: (typeof initialForm)[K]) {
+    setForm((current) => ({ ...current, [key]: value }));
+    setEstimate(null);
+  }
+
+  function calculate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setEstimate(estimateListedEquityCapitalGains(form));
+  }
+
+  return (
+    <div className="app-shell">
+      <aside className="sidebar">
+        <Link className="brand" href="/"><div className="brand-mark"><Activity size={19} strokeWidth={2.5} /></div><div className="brand-name">money<span>feed</span></div></Link>
+        <div className="nav-label">Workspace</div>
+        <nav className="nav-list" aria-label="Primary navigation">
+          {navigation.map(({ label, href, icon: Icon }) => href
+            ? <Link key={label} href={href} className={`nav-item ${label === "Tax" ? "active" : ""}`} aria-current={label === "Tax" ? "page" : undefined}><Icon size={17} strokeWidth={1.8} /><span>{label}</span></Link>
+            : <span key={label} className="nav-item nav-item-disabled" aria-disabled="true"><Icon size={17} strokeWidth={1.8} /><span>{label}</span></span>)}
+        </nav>
+        <div className="sidebar-bottom"><div className="sidebar-note"><div className="note-icon"><Calculator size={15} /></div><p><strong>Clear tax estimates.</strong><br />Every estimate shows its tax-year rule set and source.</p></div></div>
+      </aside>
+
+      <main className="main-area">
+        <header className="topbar"><div className="crumb">Moneyfeed <span style={{ color: "#c0c8c3", padding: "0 8px" }}>/</span> <strong>Tax</strong></div><div className="top-actions"><span className="data-source-label">Rule set reviewed 10 Dec 2026 · auto-monitor not connected</span></div></header>
+        <div className="content collection-content">
+          <section className="welcome"><div><p className="eyebrow">TAX ESTIMATOR</p><h1>Understand tax on a share sale</h1><p>Estimate the special-rate income-tax component for one listed-equity sale.</p></div></section>
+
+          <div className="data-note"><Calculator size={14} /><span>This is an estimate of income tax on a gain. It is not a broker TDS calculation. STT and broker charges are separate.</span></div>
+
+          <form className="tax-form" onSubmit={calculate}>
+            <div className="tax-form-grid">
+              <label className="field-label">Date acquired<input type="date" required value={form.acquiredOn} onChange={(event) => update("acquiredOn", event.target.value)} /></label>
+              <label className="field-label">Date sold<input type="date" required value={form.transferredOn} onChange={(event) => update("transferredOn", event.target.value)} /></label>
+              <label className="field-label">Purchase cost (₹)<input inputMode="decimal" pattern="[0-9]+(\.[0-9]{1,2})?" required placeholder="Amount on contract note" value={form.acquisitionCostRupees} onChange={(event) => update("acquisitionCostRupees", event.target.value)} /></label>
+              <label className="field-label">Sale proceeds (₹)<input inputMode="decimal" pattern="[0-9]+(\.[0-9]{1,2})?" required placeholder="Amount on contract note" value={form.saleProceedsRupees} onChange={(event) => update("saleProceedsRupees", event.target.value)} /></label>
+              <label className="field-label">Transfer expenses (₹)<input inputMode="decimal" pattern="[0-9]+(\.[0-9]{1,2})?" required value={form.transferExpensesRupees} onChange={(event) => update("transferExpensesRupees", event.target.value)} /></label>
+              <label className="field-label">Other net qualifying LTCG this tax year (₹)<input inputMode="decimal" pattern="[0-9]+(\.[0-9]{1,2})?" required value={form.otherQualifyingAnnualLtcgRupees} onChange={(event) => update("otherQualifyingAnnualLtcgRupees", event.target.value)} /><span className="field-help">Used to apply the annual ₹1,25,000 threshold across qualifying listed-equity gains.</span></label>
+            </div>
+
+            <fieldset className="tax-stt-group"><legend>Confirm STT from your contract notes</legend>
+              <label><input type="checkbox" checked={form.sttPaidAtAcquisition} onChange={(event) => update("sttPaidAtAcquisition", event.target.checked)} /> STT was paid when these shares were acquired</label>
+              <label><input type="checkbox" checked={form.sttPaidAtTransfer} onChange={(event) => update("sttPaidAtTransfer", event.target.checked)} /> STT was paid when these shares were sold</label>
+            </fieldset>
+            <button className="button-primary" type="submit">Calculate estimate</button>
+          </form>
+
+          {estimate && <section className="tax-result" aria-live="polite">
+            {estimate.status === "estimated" ? <>
+              <div className="tax-result-header"><div><p className="eyebrow">ESTIMATED BASE INCOME TAX</p><h2>{rupees(estimate.estimatedBaseIncomeTaxRupees)}</h2></div><span className="collection-private">{estimate.holdingType === "long_term" ? "Long-term" : "Short-term"}</span></div>
+              <p className="tax-result-meta">{estimate.taxAct} · {estimate.taxYear} · Rule set {estimate.ruleVersion} · reviewed {estimate.rulesReviewedOn}</p>
+              <dl className="tax-result-values"><div><dt>Estimated gain</dt><dd>{rupees(estimate.gainRupees)}</dd></div><div><dt>Taxable gain in this estimate</dt><dd>{rupees(estimate.taxableGainRupees)}</dd></div></dl>
+              <ul className="tax-notices">{estimate.notices.map((notice) => <li key={notice}>{notice}</li>)}</ul>
+              <div className="tax-sources"><strong>Official rule sources</strong>{estimate.ruleSources.map((source) => <a href={source} target="_blank" rel="noreferrer" key={source}>{new URL(source).pathname.split("/").filter(Boolean).at(-1)?.replaceAll("-", " ")}</a>)}</div>
+            </> : <div className="tax-context"><strong>{estimate.status === "requires_context" ? "More tax context is needed" : estimate.status === "unsupported" ? "This transfer is outside the supported rule set" : "Check the entered details"}</strong><p>{estimate.reason}</p></div>}
+          </section>}
+
+          <section className="tax-planning-card"><div className="empty-icon"><ShieldCheck size={18} /></div><div className="empty-copy"><strong>Lawful tax planning</strong><p>Potentially eligible capital losses can sometimes be set off or carried forward, subject to the rules for the loss type and timely filing. Earlier-year capital losses keep their original character under the 2025 Act transition rules. Check your return history and get advice before claiming.</p><div className="tax-sources"><a href="https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/set-offcarry-forward-losses?mobile-app=1" target="_blank" rel="noreferrer">Income Tax Department: loss set-off and carry-forward FAQ</a><a href="https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/objective-and-scope-new-act" target="_blank" rel="noreferrer">Income Tax Department: 2025 Act transition FAQ</a><a href="https://www.incometaxindia.gov.in/en/sale-of-shares" target="_blank" rel="noreferrer">Income Tax Department: tax on sale of shares</a></div><p className="field-help">No concealment, sham transactions, or evasion. Rule sources were last reviewed 10 Dec 2026; estimates pause after 90 days without review. Official-source monitoring is not connected yet.</p></div></section>
+          <p className="footer-note">Your entries stay in this browser and are not saved to your Moneyfeed account.</p>
+        </div>
+      </main>
+    </div>
+  );
+}

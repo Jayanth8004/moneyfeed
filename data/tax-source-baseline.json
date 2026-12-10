@@ -1,0 +1,20 @@
+{
+  "reviewedOn": "2026-12-10",
+  "sources": [
+    {
+      "id": "listed_equity_short_term",
+      "url": "https://www.incometaxindia.gov.in/w/section-196-76",
+      "sha256": "713e3824c04b3d15674dcac7d135fdd74ac9785d89ae58e98dc6b11918a6a42a"
+    },
+    {
+      "id": "listed_equity_long_term",
+      "url": "https://www.incometaxindia.gov.in/w/section-198-76",
+      "sha256": "080a5b3d466491c175dcb056b7a05e24aea6e3c9c331927d8c6760dbd71f24fb"
+    },
+    {
+      "id": "new_act_transition",
+      "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/objective-and-scope-new-act",
+      "sha256": "f0c3fe62b7df072c224604f1c61b8ac5ec41b346a6e16fefb84743e0722b1b33"
+    }
+  ]
+}

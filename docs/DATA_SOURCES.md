@@ -1,0 +1,67 @@
+# Moneyfeed — Data Sources and Governance
+
+**Status:** No market or news provider is integrated or approved. Resend is scaffolded only for transactional password recovery and requires credentials plus a verified sender. No market or news data was fetched in Milestone 0 or used in the current UI.
+
+## Source inventory
+
+| Data domain | Current source/integration | Required source decision | Product rules |
+|---|---|---|---|
+| NSE instruments and listing status | None present | Authoritative exchange-compatible security master with rights to store/search/display | Effective dates, symbol changes, delistings, explicit instrument identity; never silently substitute. |
+| Equity prices and volume | None present | Licensed provider covering required NSE history and live/delayed needs | Store provider and retrieval time, exchange timestamp, currency, adjustment basis, validation/freshness. |
+| Corporate actions | None present | Provider covering splits, dividends, mergers, symbol changes and delistings | Preserve raw events and adjusted/unadjusted convention; test continuity. |
+| Benchmarks and sectors | None present | Licensed source and stable constituent/classification history | Version constituents/classifications by effective date; avoid survivorship bias. |
+| Indian/global news | None present | Rights-cleared feeds/APIs with display, storage, attribution, and summarization terms | Keep canonical link, publisher, timestamps, attribution, and only content permitted by contract. |
+| Macroeconomic releases | None present | Official/statistical sources or licensed data vendor | Store release and revision timestamps separately; use the version available at the historical cutoff. |
+| FX, commodities, gold, oil | None present | Licensed source for chosen instruments, units, timestamps, and history | Explicit units, quote convention, currency, timezone, and staleness. |
+| Weather/geopolitical/event context | None present | Approved source set only if product use and rights are clear | Evidence-linked claims; uncertainty and publication time are visible. |
+
+## Provider approval checklist
+
+Before connecting any provider, document coverage (symbols, fields, history, delisted securities, corporate actions), latency and service levels, exchange/vendor licensing, display and redistribution rights, storage/retention, derivative-feature and ML use, attribution, rate limits, API stability, security review, data residency, cost, and exit/export terms. Never enter credentials in source control or client bundles. Keep names-only placeholders in `.env.example` after a provider is chosen.
+
+## Provider review (2026-12-10)
+
+No provider is approved yet. Public vendor APIs marketed for individual charting or analysis do not automatically grant Moneyfeed the right to display data to multiple users.
+
+The user selected the highest proposed annual data-budget tier (more than ₹10 lakh/year). This is a budget target only; no provider, contract, or payment is approved or configured yet.
+
+- [NSE Data & Analytics market-data products](https://www.nseindia.com/static/market-data/real-time-data-subscription) offers real-time feeds, stock-wise products, snapshot feeds, and 15-minute delayed feeds. NSE identifies authorized vendors and says snapshot/delayed display commercials are per display medium (website and app are separate). Obtain written terms and a quote for Moneyfeed’s intended audience, data fields, history, and display media before integration.
+- [NSE Data Sharing & Usage Policy](https://betanseapi.nseindia.com/static/market-data/nse-data-policy) treats prices, identifiers, volumes, delayed/EOD/historical data and corporate data as Market Data; it says the relevant agreement must define intended use and handling, and redistribution is restricted except as agreed. The [NSE EOD/historical subscription page](https://betanseapi.nseindia.com/static/market-data/eod-historical-data-subscription) directs subscribers to request a subscription. Do not automate downloads from the public website or display a security master in Moneyfeed until the applicable terms are confirmed in writing.
+- NSE's [domestic tariff effective 1 April 2026](https://nsearchives.nseindia.com/web/mediaattachment/2026-04/Download_Pricing_file_-_Domestic_clients_20260424122229.pdf) lists Capital Market EOD at ₹1,00,000 per annum, Master Data at ₹2,15,000 per annum, and 15-minute delayed Capital Market Level 1 at ₹1,40,000 per annum per site. Prices exclude taxes; the applicable display media, sites, historical depth, user counts, redistribution terms, and contract scope still need a written quote/confirmation. These official rates may be too costly for an early product, so confirm the budget before any subscription.
+- NSE publishes [securities available for trading](https://betanseapi.nseindia.com/static/market-data/securities-available-for-trading), but public availability alone does not establish a right to bulk ingest, store, or redistribute the instrument data in a commercial multi-user product. Obtain the permitted method and terms from NSE Data or an authorized vendor.
+- [Global Datafeeds API terms](https://globaldatafeeds.in/apis/) describe API use as charting/analysis for a single subscriber and prohibit certain simulation use. That published individual plan is not sufficient for a multi-user consumer site; request a separate written redistribution/display agreement and exchange approvals.
+- [TrueData API terms](https://www.truedata.in/products/marketdataapi) limit the subscriber plan to personal/proprietary single-subscriber use and say redistribution or commercial display requires separate approvals. Request the specific Moneyfeed license and exchange documentation.
+- [NewsAPI terms](https://newsapi.org/terms) restrict reproducing or republishing copyrighted material; its free Developer plan is development/testing only. Do not use that plan in staging or production or display source content without the required rights.
+- [LSEG News Services](https://developers.lseg.com/en/product/news) says standard news-feed licenses do not permit distribution/redistribution, including client-derived content, unless separately licensed. Any user-facing Moneyfeed news experience requires a license expressly allowing that use.
+
+These are vendor-published terms, not legal advice. The exact contract and exchange permissions govern. The lowest-risk implementation path is to get a written quote for delayed or end-of-day website/app display and historical backfill, then encode the agreed freshness and retention limits. If real-time public display is a requirement, secure that agreement first; do not assume an individual API subscription covers it.
+
+## Ingestion and lineage requirements
+
+Every observation should carry a provider/source ID, provider instrument ID, canonical instrument ID, source event time, publication time where relevant, retrieval time, timezone, currency/unit, adjustment convention, ingestion run/version, validation status, and raw payload reference subject to provider rights. Keep raw and normalized layers distinct. Make ingestion idempotent, replayable, monitored, and explicit about corrections.
+
+Validate schema and types, timestamp order, exchange calendar, duplicates, gaps, stale values, currency/units, corporate-action consistency, outliers, and provider response completeness. Quarantine suspicious observations for review. Do not forward-fill prices into a live UI without a clearly disclosed rule. Expose an as-of timestamp and unavailable/stale state.
+
+The provider-neutral implementation is in `src/market/market-data.ts`: an adapter contract for daily bars, a fail-closed agreement check for user display, historical research, and model training, plus OHLCV/currency/date/duplicate validation. It retains the agreement ID, provider, source version, retrieval time, and adjustment basis on normalized bars. Migration `0002_market_data_persistence.sql` adds source-rights metadata, ingestion jobs, canonical securities and effective-dated identities, and provenance-linked daily bars with database constraints. Corrected observations can link to the observation they supersede. `src/market/persist-daily-bars.ts` resolves each bar to exactly one active identity for its trading date and records the ingest job and bar atomically. PGlite tests use synthetic TEST-ONLY fixtures. No provider integration has fetched exchange data. Calendar completeness, stale-bar policy, corporate actions, retention deletion, and provider contract tests remain open.
+
+## Historical and point-in-time policy
+
+For research and backtests, retain what was knowable at each decision time: historical universe membership, publication and ingestion availability of news, macro release vintages/revisions, corporate actions, and instrument status. Document survivorship, delisted-name, missing-bar, and execution policies. Provider history that lacks point-in-time revisions must be labeled as a limitation, not treated as leakage-free truth.
+
+## News ingestion foundation
+
+`src/news/news-ingestion.ts` requires a verified source agreement that permits metadata storage and headline display, checks provider identity, validates publisher attribution and publication/ingestion times, and deduplicates canonical URLs within a batch. `drizzle/0004_news_ingestion.sql` stores rights metadata, jobs, a canonical story key, and per-source article metadata; `src/news/persist-news.ts` records accepted articles transactionally. Observations from different sources with the same canonical URL share a story key while retaining both source records. `src/news/retention.ts` deletes expired article metadata according to each source's configured retention days and removes dependent events and orphaned story keys; ingestion runs cleanup first. A dedicated scheduled cleanup worker is still needed to enforce deadlines during provider outages or pauses. Different URLs for the same syndicated story are not yet resolved. The product does not store full article bodies or publish headlines yet. Synthetic TEST-ONLY fixtures verify this path. A real licensed provider and source-health monitoring are still required.
+
+## User-provided portfolio data
+
+If imports are implemented, validate format, currency, units, duplicate instruments, and dates; preview mappings and require explicit resolution of ambiguity. Keep imported holdings private to the owner, encrypt sensitive stored values where appropriate, restrict logs, support deletion, and never use private portfolio data to train shared models without explicit, informed authorization.
+
+## Unavailability behavior
+
+- Unknown/ambiguous instrument: ask the user to select the intended listed security.
+- Provider outage: “Data temporarily unavailable.”
+- No source/coverage: “Not available.”
+- Insufficient history: “Insufficient historical data.”
+- No evidence for a model conclusion: “No reliable signal.”
+
+Never replace missing values with invented quotes, generated headlines, assumed benchmark values, or another security's data.

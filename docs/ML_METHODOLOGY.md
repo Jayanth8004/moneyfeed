@@ -1,0 +1,41 @@
+# Moneyfeed — ML and Quantitative Methodology
+
+**Status:** Proposed research protocol, not an implemented or validated model. There are no market data, labels, model artifacts, metrics, probabilities, or backtest results in the audited directory.
+
+## Intended output
+
+If later validated, a directional signal describes a defined horizon and evidence cutoff. It is not a guarantee or individualized recommendation. The system must abstain with “No reliable signal” when coverage, sample size, calibration, freshness, or model-health gates fail. Never display a numerical probability before it is measured on appropriate out-of-sample data and calibrated.
+
+## Dataset and target definition (decision required)
+
+Before training, specify the eligible NSE universe and historical membership, decision timestamp, next-session or other horizon, label construction, treatment of overnight gaps and corporate actions, benchmark/sector context, and minimum usable observations. Labels must be based only on outcomes after the decision time. Exclude or explicitly model suspended, delisted, and newly listed instruments; do not backfill today's universe into past periods.
+
+## Point-in-time feature rules
+
+- Price and technical features use only bars available by the signal cutoff and a declared adjusted/unadjusted series.
+- News features use publication/availability times and entity links available by that cutoff. Later corrections and articles cannot leak backward.
+- Macro features use release timestamps and historical vintages; revised values cannot replace what was known at the time.
+- Fit imputation, scaling, selection, dimensionality reduction, and calibration only within each training fold.
+- Keep a lineage record for source data, transformations, feature code/version, and cutoff.
+
+## Evaluation protocol
+
+Use chronological walk-forward evaluation, with a final untouched holdout. Apply purge/embargo where overlapping forward labels could contaminate folds. Establish naive, class-prior, and relevant market/sector-aware baselines before comparing models. Tune only within training/validation periods. Report sample sizes, date coverage, class balance, missingness, coverage/abstention, precision/recall by class, balanced accuracy, rank/decision metrics as appropriate, calibration, turnover, and cost-sensitive results. Include confidence intervals or uncertainty estimates and performance by regime/sector where sample sizes allow.
+
+Compare technical-only and technical-plus-news models using identical point-in-time folds and universe. The news ablation must quantify whether news adds robust out-of-sample value after costs and coverage differences; otherwise omit news from signal claims. Avoid selecting a model from repeated peeks at the holdout.
+
+## Probability and signal gates
+
+Define calibration method and acceptance thresholds before evaluation. Track reliability diagrams/calibration error and Brier or log loss alongside discrimination. A signal is unavailable if input freshness, minimum evidence, calibration, drift, or operational health gates fail. Thresholds are research decisions requiring review, not values to invent for UI completion. Log model version, training window, data cutoff, calibration version, and reason for abstention.
+
+## Risk and portfolio calculations
+
+Risk measures must state sampling interval, observation window, benchmark, currency, annualization, missing-data treatment, and whether returns include dividends/corporate actions. Optimizer expected returns, covariance estimation, constraints, and risk-profile mapping must be explicit and independently tested. Use deterministic numerical code; an LLM may explain a result but may not supply weights or figures.
+
+## Backtesting requirements
+
+Simulate decisions at a declared time and execute no earlier than realistically possible thereafter. Use point-in-time listings, delisted securities where available, corporate actions, realistic costs/slippage, liquidity and position constraints, and a declared benchmark. Separate research selection from final reporting. Record assumptions and data gaps on every report. Historical performance is a simulation and is not a promise of future performance.
+
+## Model operations and governance
+
+Version datasets, features, code, models, thresholds, and reports. Monitor source freshness, feature drift, calibration, coverage, and realized outcomes. Define retraining triggers and rollback before deployment. Preserve reproducibility and review notes. No financial claim, probability, or performance statistic is publishable until its acceptance criteria, sample scope, and limitations are documented.
