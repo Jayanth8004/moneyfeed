@@ -5,12 +5,13 @@ import { Plus, Trash2 } from "lucide-react";
 
 type Item = { id: string; isin: string; issuerLabel: string; createdAt: string };
 
-export function WatchlistItems({ watchlistId, watchlistName, ownerUserId }: {
+export function WatchlistItems({ watchlistId, watchlistName, ownerUserId, prefill }: {
   watchlistId: string; watchlistName: string; ownerUserId: string;
+  prefill?: { isin: string; issuerLabel: string };
 }) {
   const [items, setItems] = useState<Item[]>([]);
-  const [isin, setIsin] = useState("");
-  const [issuerLabel, setIssuerLabel] = useState("");
+  const [isin, setIsin] = useState(prefill?.isin ?? "");
+  const [issuerLabel, setIssuerLabel] = useState(prefill?.issuerLabel ?? "");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [removingId, setRemovingId] = useState<string | null>(null);
@@ -69,7 +70,7 @@ export function WatchlistItems({ watchlistId, watchlistName, ownerUserId }: {
       <label className="field-label">Issuer label<input required maxLength={120} value={issuerLabel} onChange={(event) => setIssuerLabel(event.target.value)} placeholder="Name from your records" /></label>
       <button className="button-primary" type="submit" disabled={saving || !isin.trim() || !issuerLabel.trim()}><Plus size={14} />{saving ? "Saving…" : "Add entry"}</button>
     </form>
-    <p className="field-help">Moneyfeed checks the ISIN format, but cannot yet confirm that it is an eligible NSE equity. Prices, signals, and news remain unavailable until verified sources are connected.</p>
+    <p className="field-help">Review the details before saving. Watchlist entries remain your saved references; any market values or signals require separate current, verified sources.</p>
     {notice && <p className="collection-notice" role="status">{notice}</p>}
     {loading ? <p className="lot-empty">Loading entries…</p> : items.length === 0 ?
       <p className="lot-empty">No entries in this watchlist yet.</p> :

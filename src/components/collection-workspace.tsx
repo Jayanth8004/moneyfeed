@@ -20,7 +20,8 @@ const navigation = [
   { label: "AI Assistant", icon: MessageCircle },
 ];
 
-export function CollectionWorkspace({ kind }: { kind: CollectionKind }) {
+export function CollectionWorkspace({ kind, prefill }: { kind: CollectionKind;
+  prefill?: { isin: string; issuerLabel: string } }) {
   const pathname = usePathname();
   const { data: session, isPending: sessionPending } = authClient.useSession();
   const [collections, setCollections] = useState<Collection[]>([]);
@@ -45,11 +46,13 @@ export function CollectionWorkspace({ kind }: { kind: CollectionKind }) {
         if (!response.ok) throw new Error(result.error || "Collection unavailable.");
         return result[kind] as Collection[];
       })
-      .then((items) => { if (!cancelled) { setCollections(items); setNotice(""); } })
+      .then((items) => { if (!cancelled) { setCollections(items); setNotice("");
+        if (kind === "watchlists" && prefill && items.length) setSelectedWatchlistId((current) => current ?? items[0].id);
+      } })
       .catch(() => { if (!cancelled) setNotice("Data temporarily unavailable. Try again in a moment."); })
       .finally(() => { if (!cancelled) setLoadedUserId(ownerUserId); });
     return () => { cancelled = true; };
-  }, [apiPath, kind, session?.user.id]);
+  }, [apiPath, kind, prefill, session?.user.id]);
 
   async function createCollection(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -63,7 +66,9 @@ export function CollectionWorkspace({ kind }: { kind: CollectionKind }) {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Could not save this collection.");
-      setCollections((current) => [...current, result[kind.slice(0, -1)] as Collection]);
+      const created = result[kind.slice(0, -1)] as Collection;
+      setCollections((current) => [...current, created]);
+      if (kind === "watchlists" && prefill) setSelectedWatchlistId(created.id);
       setName("");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Could not save this collection.");
@@ -111,7 +116,7 @@ export function CollectionWorkspace({ kind }: { kind: CollectionKind }) {
                 )}
               </section>
               {kind === "portfolios" && session && selectedPortfolioId && visibleCollections.some((item) => item.id === selectedPortfolioId) && <PortfolioLots key={selectedPortfolioId} portfolioId={selectedPortfolioId} portfolioName={visibleCollections.find((item) => item.id === selectedPortfolioId)!.name} ownerUserId={session.user.id} />}
-              {kind === "watchlists" && session && selectedWatchlistId && visibleCollections.some((item) => item.id === selectedWatchlistId) && <WatchlistItems key={`${session.user.id}:${selectedWatchlistId}`} watchlistId={selectedWatchlistId} watchlistName={visibleCollections.find((item) => item.id === selectedWatchlistId)!.name} ownerUserId={session.user.id} />}
+              {kind === "watchlists" && session && selectedWatchlistId && visibleCollections.some((item) => item.id === selectedWatchlistId) && <WatchlistItems key={`${session.user.id}:${selectedWatchlistId}`} watchlistId={selectedWatchlistId} watchlistName={visibleCollections.find((item) => item.id === selectedWatchlistId)!.name} ownerUserId={session.user.id} prefill={prefill} />}
             </>
           )}
         </div>
