@@ -1,7 +1,10 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import { Activity, Bookmark, Calculator, Compass, MessageCircle, Search, TrendingUp, WalletCards } from "lucide-react";
 import { db } from "@/db";
 import { searchStoredSecurities, type SecuritySearchResult } from "@/market/search-stored-securities";
+import { allowPublicRequest } from "@/lib/api-rate-limit";
+import { trustedClientAddress } from "@/lib/trusted-client-address";
 
 const navigation = [
   { label: "Home", href: "/", icon: Compass },
@@ -21,7 +24,16 @@ export default async function MarketsPage({ searchParams }: {
   if (query.length >= 2 && query.length <= 80) {
     if (!db) result = { status: "unavailable", reason: "Security search is not configured yet." };
     else {
-      try { result = await searchStoredSecurities(db, query); }
+      try {
+        const address = trustedClientAddress(await headers(), process.env.AUTH_CLIENT_IP_HEADER,
+          process.env.NODE_ENV === "production");
+        const secret = process.env.BETTER_AUTH_SECRET;
+        if (!address || !secret || secret.length < 32)
+          result = { status: "unavailable", reason: "Security search is temporarily unavailable." };
+        else if (!(await allowPublicRequest(db, "market-search", address, secret)).allowed)
+          result = { status: "unavailable", reason: "Too many searches. Try again shortly." };
+        else result = await searchStoredSecurities(db, query);
+      }
       catch { result = { status: "unavailable", reason: "Security search is temporarily unavailable." }; }
     }
   }
@@ -43,7 +55,7 @@ export default async function MarketsPage({ searchParams }: {
         <form action="/markets" method="get" className="markets-search"><label className="field-label" htmlFor="market-query">Company, trading symbol, or ISIN<input id="market-query" name="q" defaultValue={query} minLength={2} maxLength={80} required placeholder="Enter at least two characters" /></label><button className="button-primary" type="submit"><Search size={14} />Search</button></form>
         {query && query.length < 2 && <p className="collection-notice">Enter at least two characters to search.</p>}
         {query.length > 80 && <p className="collection-notice">Search terms must be 80 characters or fewer.</p>}
-        {result?.status === "unavailable" && <section className="portfolio-panel collection-state"><div className="empty-copy"><strong>Not available</strong><p>{result.reason} Moneyfeed will not show unverified listing data.</p></div></section>}
+        {result?.status === "unavailable" && <section className="portfolio-panel collection-state"><div className="empty-copy"><strong>Not available</strong><p>{result.reason}</p></div></section>}
         {result?.status === "ready" && <section className="collection-list"><div className="section-head"><div><h2 className="section-title">Matching provider records</h2><p className="section-sub">As of {result.asOf} · NSE coverage depends on the approved source</p></div></div>
           {result.matches.length === 0 ? <div className="portfolio-panel collection-state"><div className="empty-copy"><strong>No match in current source records</strong><p>Check the name, symbol, or ISIN. Coverage may be incomplete.</p></div></div> :
             <div className="collection-items">{result.matches.map((item) => <Link className="collection-item market-result" href={`/markets/${encodeURIComponent(item.securityId)}`} key={item.securityId}><div className="empty-icon"><TrendingUp size={17} /></div><div className="empty-copy"><strong>{item.companyName}</strong><p>{item.symbol} · {item.isin ?? "ISIN not available"} · {item.provider} · updated {new Date(item.retrievedAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} IST</p></div><span className="collection-private">View details</span></Link>)}</div>}

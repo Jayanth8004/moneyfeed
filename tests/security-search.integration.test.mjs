@@ -8,7 +8,8 @@ import { marketDataSource, security, securityMasterHistory } from "../src/db/sch
 import { createSecuritySearchApi } from "../src/lib/security-search-api.ts";
 
 const now = new Date("2026-12-11T10:00:00Z");
-const request = (q) => new Request(`https://moneyfeed.example/api/markets/search?q=${encodeURIComponent(q)}`);
+const request = (q, address = "203.0.113.1") => new Request(`https://moneyfeed.example/api/markets/search?q=${encodeURIComponent(q)}`,
+  { headers: { "x-test-client-address": address } });
 
 async function setup() {
   const client = new PGlite();
@@ -17,7 +18,9 @@ async function setup() {
   for (const file of files) await client.exec((await readFile(new URL(`../drizzle/${file}`, import.meta.url), "utf8"))
     .replaceAll("--> statement-breakpoint", ""));
   const database = drizzle(client, { schema });
-  const api = createSecuritySearchApi({ database, now: () => now });
+  const api = createSecuritySearchApi({ database, now: () => now,
+    rateLimitSecret: "synthetic-test-only-rate-limit-secret-32-characters", maxRequests: 30,
+    clientAddress: (incoming) => incoming.headers.get("x-test-client-address") });
   return { client, database, api };
 }
 
@@ -85,4 +88,30 @@ test("search refuses a stale or contradictory master", async (t) => {
   await identity(database, { id: "history-fresh", securityId: "security-test",
     providerInstrumentId: "provider-fresh", symbol: "TESTCO", companyName: "Different Test Name" });
   assert.equal((await api.GET(request("TESTCO"))).status, 503);
+});
+
+test("public search enforces a database-backed per-client limit without sharing counters", async (t) => {
+  const { client, database } = await setup();
+  t.after(() => client.close());
+  await source(database);
+  await identity(database);
+  const api = createSecuritySearchApi({ database, now: () => now,
+    rateLimitSecret: "synthetic-test-only-rate-limit-secret-32-characters", maxRequests: 2,
+    clientAddress: (incoming) => incoming.headers.get("x-test-client-address") });
+  assert.equal((await api.GET(request("TESTCO"))).status, 200);
+  assert.equal((await api.GET(request("TESTCO"))).status, 200);
+  const limited = await api.GET(request("TESTCO"));
+  assert.equal(limited.status, 429);
+  assert.equal(limited.headers.get("Retry-After"), "60");
+  assert.equal((await api.GET(request("TESTCO", "203.0.113.2"))).status, 200);
+  const later = createSecuritySearchApi({ database, now: () => new Date(now.valueOf() + 60_001),
+    rateLimitSecret: "synthetic-test-only-rate-limit-secret-32-characters", maxRequests: 2,
+    clientAddress: (incoming) => incoming.headers.get("x-test-client-address") });
+  assert.equal((await later.GET(request("TESTCO"))).status, 200);
+  const keys = (await client.query('SELECT key FROM "rateLimit"')).rows.map((row) => row.key);
+  assert.equal(keys.length, 2);
+  assert.ok(keys.every((key) => !key.includes("203.0.113.")));
+  const noTrustedAddress = createSecuritySearchApi({ database, now: () => now,
+    rateLimitSecret: "synthetic-test-only-rate-limit-secret-32-characters", clientAddress: () => null });
+  assert.equal((await noTrustedAddress.GET(request("TESTCO"))).status, 503);
 });

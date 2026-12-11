@@ -1,7 +1,10 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import { Activity, ArrowLeft, Bookmark, Calculator, Compass, MessageCircle, TrendingUp, WalletCards } from "lucide-react";
 import { db } from "@/db";
 import { getStoredStockDetail, type StoredStockDetail } from "@/market/stored-stock-detail";
+import { allowPublicRequest } from "@/lib/api-rate-limit";
+import { trustedClientAddress } from "@/lib/trusted-client-address";
 
 const navigation = [
   { label: "Home", href: "/", icon: Compass },
@@ -38,7 +41,16 @@ export default async function StockPage({ params }: { params: Promise<{ security
   let detail: StoredStockDetail;
   if (!db) detail = { status: "unavailable", reason: "Market data is not configured yet." };
   else {
-    try { detail = await getStoredStockDetail(db, securityId); }
+    try {
+      const address = trustedClientAddress(await headers(), process.env.AUTH_CLIENT_IP_HEADER,
+        process.env.NODE_ENV === "production");
+      const secret = process.env.BETTER_AUTH_SECRET;
+      if (!address || !secret || secret.length < 32)
+        detail = { status: "unavailable", reason: "Market data is temporarily unavailable." };
+      else if (!(await allowPublicRequest(db, "stock-detail", address, secret, new Date(), 60)).allowed)
+        detail = { status: "unavailable", reason: "Too many stock requests. Try again shortly." };
+      else detail = await getStoredStockDetail(db, securityId);
+    }
     catch { detail = { status: "unavailable", reason: "Market data is temporarily unavailable." }; }
   }
   return <div className="app-shell">

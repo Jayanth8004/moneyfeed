@@ -9,6 +9,7 @@ Moneyfeed is being built in milestones around real, traceable data. The first-la
 - Next.js App Router with TypeScript.
 - Consumer-style responsive market overview with explicit unavailable states.
 - A Markets search path that checks the stored NSE security master only when a verified agreement permits display; no actual instrument feed is loaded yet.
+- Public market search and stock detail have database-backed request limits keyed by a one-way digest of the trusted client address. Production views stay unavailable if that address cannot be trusted.
 - Better Auth email/password flow with PostgreSQL, Drizzle, database-backed rate limits, and session management.
 - Password recovery flow wired to a server-side Resend email adapter.
 - Private watchlist and portfolio collections. Watchlists accept user-entered ISIN references and issuer labels, clearly marked as unverified until an approved NSE security master is connected. Users can record purchase lots and sales against those lots with their own dates, quantities, and prices. The API and database enforce ownership and prevent sales beyond recorded unsold shares. These records do not claim broker-verified holdings or market value.
