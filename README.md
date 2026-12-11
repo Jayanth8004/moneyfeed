@@ -34,7 +34,7 @@ Authentication and account collections require a PostgreSQL database and a priva
 3. Install packages with `npm install`.
 4. Apply the checked-in database migrations with `npm run db:migrate`.
 5. Start the app with `npm run dev` and open `http://localhost:3000`.
-6. Run the local checks with `npm test`, `npm run typecheck`, `npm run lint`, and `npm run build`.
+6. Run the local checks with `npm test`, `npm run typecheck`, `npm run lint`, and `npm run build`. After building, run `npm run smoke:unconfigured` to check that the production server starts without credentials and shows safe unavailable states.
 
 For a production candidate, run `npm run deploy:check` after setting the private environment variables, then follow [the deployment runbook](docs/DEPLOYMENT.md). The preflight checks configuration shape; it cannot validate live services or source rights.
 
