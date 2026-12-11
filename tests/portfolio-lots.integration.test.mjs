@@ -5,7 +5,8 @@ import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import * as schema from "../src/db/schema.ts";
 import { createMoneyfeedAuth } from "../src/lib/create-auth.ts";
-import { createPortfolio } from "../src/lib/user-collections.ts";
+import { createPortfolio, createWatchlist } from "../src/lib/user-collections.ts";
+import { userPreference, watchlistItem } from "../src/db/schema.ts";
 import { createPortfolioLotApi } from "../src/lib/portfolio-lot-api.ts";
 import { createPortfolioSaleApi } from "../src/lib/portfolio-sale-api.ts";
 import { createPortfolioLotImportApi } from "../src/lib/portfolio-lot-import-api.ts";
@@ -154,18 +155,40 @@ test("recorded sales use a locked lot, cannot oversell, and remain owner-scoped"
   assert.equal((await api.DELETE(request("DELETE", owner.cookie, { lotId: savedLot.id }), portfolio.id)).status, 200);
 });
 
-test("deleting an account cascades its purchase lots and sales", async (t) => {
+test("password-confirmed account deletion revokes its session and cascades private records", async (t) => {
   const { client, database, auth, api, salesApi } = await setup();
   t.after(() => client.close());
   const owner = await signUp(auth, "sale-delete@example.test");
   const portfolio = await createPortfolio(database, owner.id, "Close account");
+  const savedWatchlist = await createWatchlist(database, owner.id, "Close account");
+  await database.insert(watchlistItem).values({ id: crypto.randomUUID(), ownerUserId: owner.id,
+    watchlistId: savedWatchlist.id, isin: "INE002A01018", issuerLabel: "User-entered issuer" });
+  await database.insert(userPreference).values({ userId: owner.id, theme: "dark" });
   const savedLot = (await (await api.POST(request("POST", owner.cookie, lot), portfolio.id)).json()).lot;
   const sale = { lotId: savedLot.id, soldOn: "2026-04-01", quantity: 2,
     unitSalePriceRupees: "150.00", transferExpensesRupees: "0.00" };
   assert.equal((await salesApi.POST(request("POST", owner.cookie, sale), portfolio.id)).status, 201);
-  await client.query('DELETE FROM "user" WHERE id = $1', [owner.id]);
+  const deleteRequest = (password) => new Request(`${baseURL}/api/auth/delete-user`, {
+    method: "POST", headers: { cookie: owner.cookie, origin: baseURL, "content-type": "application/json",
+      "x-forwarded-for": "203.0.113.30" }, body: JSON.stringify({ password }),
+  });
+  const wrongPassword = await auth.handler(deleteRequest("wrong-password"));
+  assert.ok(wrongPassword.status >= 400);
+  assert.equal((await client.query('SELECT count(*) AS count FROM "user" WHERE id = $1', [owner.id])).rows[0].count, 1);
+  const deleted = await auth.handler(deleteRequest("Correct-Horse-Battery-12!"));
+  assert.equal(deleted.status, 200, await deleted.clone().text());
+  assert.equal((await deleted.json()).success, true);
+  assert.equal((await client.query('SELECT count(*) AS count FROM "user" WHERE id = $1', [owner.id])).rows[0].count, 0);
   assert.equal((await client.query('SELECT count(*) AS count FROM portfolio_lot_sale')).rows[0].count, 0);
   assert.equal((await client.query('SELECT count(*) AS count FROM portfolio_lot')).rows[0].count, 0);
+  assert.equal((await client.query('SELECT count(*) AS count FROM portfolio')).rows[0].count, 0);
+  assert.equal((await client.query('SELECT count(*) AS count FROM watchlist')).rows[0].count, 0);
+  assert.equal((await client.query('SELECT count(*) AS count FROM watchlist_item')).rows[0].count, 0);
+  assert.equal((await client.query('SELECT count(*) AS count FROM user_preference')).rows[0].count, 0);
+  const oldSession = await auth.handler(new Request(`${baseURL}/api/auth/get-session`, {
+    headers: { cookie: owner.cookie, origin: baseURL, "x-forwarded-for": "203.0.113.30" },
+  }));
+  assert.equal(await oldSession.json(), null);
 });
 
 test("CSV batch import is owner-scoped, atomic, and rejects repeat imports", async (t) => {

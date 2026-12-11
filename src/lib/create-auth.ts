@@ -26,6 +26,7 @@ export function createMoneyfeedAuth(
         await options.sendEmail(user.email, "Reset your Moneyfeed password", `Use this secure link to choose a new password: ${url}\n\nIf you did not request this, you can ignore this email.`);
       },
     },
+    user: { deleteUser: { enabled: true } },
     session: { expiresIn: 60 * 60 * 24 * 14, updateAge: 60 * 60 * 24 },
     trustedOrigins: [options.baseURL],
     advanced: {
@@ -43,6 +44,7 @@ export function createMoneyfeedAuth(
         "/sign-in/email": { window: 60, max: 5 },
         "/sign-up/email": { window: 3600, max: 5 },
         "/request-password-reset": { window: 300, max: 3 },
+        "/delete-user": { window: 3600, max: 3 },
       },
     },
   });
