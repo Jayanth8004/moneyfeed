@@ -4,7 +4,7 @@ import { marketDataSource, security, securityMasterHistory } from "@/db/schema";
 import { checkMarketDataLicense, type MarketDataLicense } from "@/market/market-data";
 
 type Database = NonNullable<typeof db>;
-const MASTER_MAX_AGE_MS = 7 * 86_400_000;
+export const MASTER_MAX_AGE_MS = 7 * 86_400_000;
 
 export type SecuritySearchResult =
   | { status: "ready"; asOf: string; matches: Array<{ securityId: string; symbol: string;
@@ -12,14 +12,14 @@ export type SecuritySearchResult =
       truncated: boolean; coverage: "verified_provider_records" }
   | { status: "unavailable"; reason: string };
 
-function indiaDate(now: Date): string {
+export function indiaDate(now: Date): string {
   const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" })
     .formatToParts(now);
   const value = (part: string) => parts.find((item) => item.type === part)?.value ?? "";
   return `${value("year")}-${value("month")}-${value("day")}`;
 }
 
-function license(row: typeof marketDataSource.$inferSelect): MarketDataLicense {
+export function storedMarketLicense(row: typeof marketDataSource.$inferSelect): MarketDataLicense {
   return { agreementId: row.agreementId, provider: row.provider, exchanges: row.exchanges,
     permittedFields: row.permittedFields, displayToUsers: row.displayToUsers, redistribution: row.redistribution,
     historicalResearch: row.historicalResearch, modelTraining: row.modelTraining,
@@ -33,7 +33,7 @@ export async function searchStoredSecurities(database: Database, query: string,
     return { status: "unavailable", reason: "Enter 2 to 80 characters to search." };
   const asOf = indiaDate(now);
   const sources = (await database.select().from(marketDataSource)).filter((source) =>
-    checkMarketDataLicense(license(source), { purpose: "user_display", exchange: "NSE",
+    checkMarketDataLicense(storedMarketLicense(source), { purpose: "user_display", exchange: "NSE",
       field: "security_master", asOf }).allowed);
   if (!sources.length) return { status: "unavailable", reason: "No verified security-master source permits display." };
   const sourceById = new Map(sources.map((source) => [source.id, source]));
