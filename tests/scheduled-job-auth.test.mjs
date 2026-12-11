@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { authorizedScheduledJob } from "../src/lib/scheduled-job-auth.ts";
+import { authorizedScheduledJob } from "../backend/lib/scheduled-job-auth.ts";
 
 const secret = "this-is-a-test-only-retention-secret-123456";
 const request = (header) => new Request("https://moneyfeed.example/api/internal/maintenance", {

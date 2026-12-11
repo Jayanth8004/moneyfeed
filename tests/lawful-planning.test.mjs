@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { planListedEquityGain } from "../src/tax/lawful-planning.ts";
-import { estimateListedEquityCapitalGains } from "../src/tax/listed-equity-estimator.ts";
+import { planListedEquityGain } from "../backend/tax/lawful-planning.ts";
+import { estimateListedEquityCapitalGains } from "../backend/tax/listed-equity-estimator.ts";
 
 const sale = {
   acquiredOn: "2025-01-01", transferredOn: "2026-12-10",

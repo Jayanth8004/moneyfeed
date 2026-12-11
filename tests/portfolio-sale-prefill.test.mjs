@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { prefillFromPortfolioSale, parseStoredTaxPrefill } from "../src/tax/portfolio-sale-prefill.ts";
+import { prefillFromPortfolioSale, parseStoredTaxPrefill } from "../backend/tax/portfolio-sale-prefill.ts";
 
 test("tax handoff multiplies recorded prices by sold quantity exactly in paise", () => {
   const prefill = prefillFromPortfolioSale({

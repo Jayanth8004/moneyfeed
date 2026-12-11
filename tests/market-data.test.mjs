@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkMarketDataLicense, ingestDailyBars, validateDailyBars } from "../src/market/market-data.ts";
+import { checkMarketDataLicense, ingestDailyBars, validateDailyBars } from "../backend/market/market-data.ts";
 
 // Synthetic TEST-ONLY records. No values represent NSE trading or an actual provider agreement.
 const license = {

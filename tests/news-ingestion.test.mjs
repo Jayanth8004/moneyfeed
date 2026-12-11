@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkNewsRights, ingestNews, normalizeNewsBatch } from "../src/news/news-ingestion.ts";
+import { checkNewsRights, ingestNews, normalizeNewsBatch } from "../backend/news/news-ingestion.ts";
 
 // Synthetic TEST-ONLY article and rights metadata. No real news is seeded into the product.
 const rights = { agreementId: "test-agreement", provider: "test-provider", verifiedBy: "test-reviewer", verifiedAt: "2026-12-01T00:00:00Z",

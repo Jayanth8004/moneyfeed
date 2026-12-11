@@ -10,11 +10,13 @@
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test",
     "smoke:unconfigured": "node scripts/smoke-unconfigured.mjs",
-    "db:migrate": "node scripts/migrate.mjs",
+    "db:migrate": "node --env-file-if-exists=.env scripts/migrate.mjs",
     "deploy:check": "node scripts/deployment-readiness.mjs",
     "tax:check-sources": "node scripts/check-tax-sources.mjs"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
     "better-auth": "1.7.30",
     "drizzle-orm": "0.45.4",
     "lucide-react": "1.89.0",

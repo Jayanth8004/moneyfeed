@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { summarizeRecordedSales } from "../src/tax/recorded-sale-summary.ts";
+import { summarizeRecordedSales } from "../backend/tax/recorded-sale-summary.ts";
 
 test("recorded sales aggregate exactly by April-to-March year without netting away loss visibility", () => {
   const summary = summarizeRecordedSales([

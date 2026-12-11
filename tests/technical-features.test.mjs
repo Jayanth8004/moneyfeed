@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calculateTechnicalFeatures } from "../src/quant/technical-features.ts";
+import { calculateTechnicalFeatures } from "../backend/quant/technical-features.ts";
 
 function bar(index, overrides = {}) {
   const tradingDate = new Date(Date.UTC(2025, 0, 1 + index)).toISOString().slice(0, 10);

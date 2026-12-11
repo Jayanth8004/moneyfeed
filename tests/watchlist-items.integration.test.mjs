@@ -3,10 +3,10 @@ import { readdir, readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
-import * as schema from "../src/db/schema.ts";
-import { createMoneyfeedAuth } from "../src/lib/create-auth.ts";
-import { createWatchlist } from "../src/lib/user-collections.ts";
-import { createWatchlistItemApi } from "../src/lib/watchlist-item-api.ts";
+import * as schema from "../backend/db/schema.ts";
+import { createMoneyfeedAuth } from "../backend/lib/create-auth.ts";
+import { createWatchlist } from "../backend/lib/user-collections.ts";
+import { createWatchlistItemApi } from "../backend/lib/watchlist-item-api.ts";
 
 const baseURL = "http://localhost:3000";
 const input = { isin: "INE002A01018", issuerLabel: "Issuer from my record" };

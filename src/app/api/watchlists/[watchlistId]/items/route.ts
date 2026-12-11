@@ -1,6 +1,6 @@
-import { db } from "@/db";
-import { createWatchlistItemApi } from "@/lib/watchlist-item-api";
-import { requireUser } from "@/lib/require-user";
+import { db } from "@backend/db";
+import { createWatchlistItemApi } from "@backend/lib/watchlist-item-api";
+import { requireUser } from "@backend/lib/require-user";
 
 const api = createWatchlistItemApi({
   database: db,

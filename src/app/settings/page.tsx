@@ -3,8 +3,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { authClient } from "@/lib/auth-client";
-import { validTheme, type ThemePreference } from "@/lib/theme-preference";
+import { authClient } from "@frontend/lib/auth-client";
+import { validTheme, type ThemePreference } from "@backend/lib/theme-preference";
 
 export default function SettingsPage() {
   const router = useRouter();
@@ -82,11 +82,11 @@ export default function SettingsPage() {
   }
 
   return <main className="settings-page">
-    <Link className="text-link" href="/">← Moneyfeed Home</Link>
+    <Link className="text-link" href="/">← MoneyFeed Home</Link>
     <div className="settings-card">
       <p className="eyebrow">YOUR ACCOUNT</p><h1>Settings</h1>
       {isPending ? <p>Loading account…</p> : !session ? <p><Link className="text-link" href="/login">Sign in to save your preferences</Link></p> : <>
-        <p>Choose how Moneyfeed looks. This preference is saved to your account.</p>
+        <p>Choose how MoneyFeed looks. This preference is saved to your account.</p>
         <fieldset className="theme-options" disabled={saving}><legend>Appearance</legend>
           {(["light", "dark", "system"] as const).map((value) => <label key={value}>
             <input type="radio" name="theme" checked={theme === value} onChange={() => void choose(value)} />

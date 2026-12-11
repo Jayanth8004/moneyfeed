@@ -3,15 +3,15 @@ import { readdir, readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
-import * as schema from "../src/db/schema.ts";
-import { createMoneyfeedAuth } from "../src/lib/create-auth.ts";
-import { createPortfolio, createWatchlist } from "../src/lib/user-collections.ts";
-import { userPreference, watchlistItem } from "../src/db/schema.ts";
-import { createPortfolioLotApi } from "../src/lib/portfolio-lot-api.ts";
-import { createPortfolioSaleApi } from "../src/lib/portfolio-sale-api.ts";
-import { createPortfolioLotImportApi } from "../src/lib/portfolio-lot-import-api.ts";
-import { prefillFromPortfolioSale } from "../src/tax/portfolio-sale-prefill.ts";
-import { createTaxRecordsApi } from "../src/lib/tax-records-api.ts";
+import * as schema from "../backend/db/schema.ts";
+import { createMoneyfeedAuth } from "../backend/lib/create-auth.ts";
+import { createPortfolio, createWatchlist } from "../backend/lib/user-collections.ts";
+import { userPreference, watchlistItem } from "../backend/db/schema.ts";
+import { createPortfolioLotApi } from "../backend/lib/portfolio-lot-api.ts";
+import { createPortfolioSaleApi } from "../backend/lib/portfolio-sale-api.ts";
+import { createPortfolioLotImportApi } from "../backend/lib/portfolio-lot-import-api.ts";
+import { prefillFromPortfolioSale } from "../backend/tax/portfolio-sale-prefill.ts";
+import { createTaxRecordsApi } from "../backend/lib/tax-records-api.ts";
 
 const baseURL = "http://localhost:3000";
 

@@ -1,4 +1,4 @@
-import { Dashboard } from "@/components/dashboard";
+import { Dashboard } from "@frontend/components/dashboard";
 
 export default function HomePage() {
   const today = new Intl.DateTimeFormat("en-IN", {

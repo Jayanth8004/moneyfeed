@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { trustedClientAddress } from "../src/lib/trusted-client-address.ts";
+import { trustedClientAddress } from "../backend/lib/trusted-client-address.ts";
 
 test("public request identity requires one valid proxy-overwritten address in production", () => {
   const headers = new Headers({ "x-real-ip": "203.0.113.10" });

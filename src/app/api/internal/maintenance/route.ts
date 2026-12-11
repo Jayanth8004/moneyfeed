@@ -1,7 +1,8 @@
-import { db } from "@/db";
-import { authorizedScheduledJob } from "@/lib/scheduled-job-auth";
-import { purgeExpiredPublicRateLimits } from "@/lib/api-rate-limit";
-import { purgeExpiredNews } from "@/news/retention";
+import { db } from "@backend/db";
+import { authorizedScheduledJob } from "@backend/lib/scheduled-job-auth";
+import { purgeExpiredPublicRateLimits } from "@backend/lib/api-rate-limit";
+import { purgeExpiredNews } from "@backend/news/retention";
+import { syncOfficialTaxSources } from "@backend/tax/rule-registry";
 
 export const runtime = "nodejs";
 
@@ -15,7 +16,8 @@ export async function POST(request: Request): Promise<Response> {
     const now = new Date();
     await purgeExpiredPublicRateLimits(db, now);
     const news = await purgeExpiredNews(db, now);
-    return Response.json({ status: "complete", news }, { headers });
+    const taxSync = await syncOfficialTaxSources(db);
+    return Response.json({ status: "complete", news, taxMonitorStatus: taxSync.monitorStatus }, { headers });
   } catch {
     return Response.json({ error: "Maintenance is temporarily unavailable." }, { status: 503, headers });
   }

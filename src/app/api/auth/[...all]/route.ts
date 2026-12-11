@@ -1,5 +1,6 @@
 import { toNextJsHandler } from "better-auth/next-js";
-import { getAuth } from "@/lib/auth";
+import { dbReady } from "@backend/db";
+import { getAuth } from "@backend/lib/auth";
 
 function unavailable() {
   return Response.json(
@@ -10,8 +11,18 @@ function unavailable() {
 
 async function handle(request: Request, method: "GET" | "POST") {
   try {
+    await dbReady;
     const auth = getAuth();
-    if (!auth) return unavailable();
+    if (!auth) {
+      const path = new URL(request.url).pathname;
+      if (method === "GET" && path.endsWith("/get-session")) {
+        return Response.json(null, {
+          status: 200,
+          headers: { "Cache-Control": "no-store" },
+        });
+      }
+      return unavailable();
+    }
     const handlers = toNextJsHandler(auth);
     return method === "GET" ? await handlers.GET(request) : await handlers.POST(request);
   } catch (error) {

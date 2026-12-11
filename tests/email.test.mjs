@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { sendAuthEmail } from "../src/lib/email.mjs";
+import { sendAuthEmail } from "../backend/lib/email.mjs";
 
 test("password recovery email fails closed when delivery is not configured", async () => {
   const oldKey = process.env.RESEND_API_KEY;

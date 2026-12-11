@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import "./globals.css";
-import { ThemeProvider } from "@/components/theme-provider";
+import "@frontend/styles/globals.css";
+import { ThemeProvider } from "@frontend/components/theme-provider";
 
 export const metadata: Metadata = {
-  title: "Moneyfeed — Market intelligence for your next decision",
+  title: "MoneyFeed — Market intelligence for your next decision",
   description: "Understand what is moving markets with evidence-first intelligence for Indian investors.",
 };
 

@@ -3,8 +3,8 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
-import * as schema from "../src/db/schema.ts";
-import { createMoneyfeedAuth } from "../src/lib/create-auth.ts";
+import * as schema from "../backend/db/schema.ts";
+import { createMoneyfeedAuth } from "../backend/lib/create-auth.ts";
 
 const baseURL = "http://localhost:3000";
 const secret = "test-only-secret-not-used-outside-this-isolated-test";

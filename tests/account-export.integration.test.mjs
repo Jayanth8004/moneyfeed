@@ -3,14 +3,14 @@ import { readdir, readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
-import * as schema from "../src/db/schema.ts";
-import { createMoneyfeedAuth } from "../src/lib/create-auth.ts";
-import { createAccountExportApi } from "../src/lib/account-export-api.ts";
-import { createPortfolio, createWatchlist } from "../src/lib/user-collections.ts";
-import { createPortfolioLot } from "../src/lib/portfolio-lots.ts";
-import { createPortfolioSale } from "../src/lib/portfolio-sales.ts";
-import { createWatchlistItem } from "../src/lib/watchlist-items.ts";
-import { setTheme } from "../src/lib/user-preferences.ts";
+import * as schema from "../backend/db/schema.ts";
+import { createMoneyfeedAuth } from "../backend/lib/create-auth.ts";
+import { createAccountExportApi } from "../backend/lib/account-export-api.ts";
+import { createPortfolio, createWatchlist } from "../backend/lib/user-collections.ts";
+import { createPortfolioLot } from "../backend/lib/portfolio-lots.ts";
+import { createPortfolioSale } from "../backend/lib/portfolio-sales.ts";
+import { createWatchlistItem } from "../backend/lib/watchlist-items.ts";
+import { setTheme } from "../backend/lib/user-preferences.ts";
 
 const baseURL = "http://localhost:3000";
 

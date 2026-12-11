@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { normalizeInstrumentBatch, resolveInstrument } from "../src/market/security-master.ts";
+import { normalizeInstrumentBatch, resolveInstrument } from "../backend/market/security-master.ts";
 
 // Synthetic TEST-ONLY fixtures. They are not NSE securities and must never be seeded into product data.
 const source = { sourceId: "synthetic-test-source", sourceVersion: "fixture-v1", retrievedAt: "2026-12-10T12:00:00Z" };

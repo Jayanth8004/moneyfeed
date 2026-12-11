@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { evaluateDirectionalAblation } from "../src/quant/directional-evaluation.ts";
+import { evaluateDirectionalAblation } from "../backend/quant/directional-evaluation.ts";
 
 // Synthetic TEST-ONLY labels and probabilities. These are not trained market predictions.
 function observations() {

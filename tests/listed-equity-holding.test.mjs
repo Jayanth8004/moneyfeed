@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { listedEquityHoldingType } from "../src/tax/listed-equity-holding.ts";
+import { listedEquityHoldingType } from "../backend/tax/listed-equity-holding.ts";
 
 test("listed-equity holding period uses a strict 12-month boundary", () => {
   assert.equal(listedEquityHoldingType("2025-04-01", "2026-04-01"), "short_term");

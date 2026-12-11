@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { optimizePortfolio } from "../src/quant/portfolio-optimizer.ts";
+import { optimizePortfolio } from "../backend/quant/portfolio-optimizer.ts";
 
 // Synthetic TEST-ONLY prices and rights. These are not NSE observations or a real license.
 const license = {

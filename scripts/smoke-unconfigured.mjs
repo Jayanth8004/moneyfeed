@@ -15,8 +15,19 @@ async function freePort() {
 
 const port = await freePort();
 const env = { ...process.env, PORT: String(port), HOSTNAME: "127.0.0.1" };
-for (const key of ["DATABASE_URL", "BETTER_AUTH_SECRET", "RESEND_API_KEY", "MARKET_DATA_API_KEY"])
-  delete env[key];
+for (const key of [
+  "DATABASE_URL",
+  "BETTER_AUTH_SECRET",
+  "RESEND_API_KEY",
+  "MARKET_DATA_PROVIDER",
+  "MARKET_DATA_API_KEY",
+  "NEWS_API_PROVIDER",
+  "NEWS_API_KEY",
+  "GEMINI_API_KEY",
+  "OPENAI_API_KEY",
+]) {
+  env[key] = "";
+}
 
 const child = spawn(process.execPath,
   ["node_modules/next/dist/bin/next", "start", "-p", String(port), "-H", "127.0.0.1"],

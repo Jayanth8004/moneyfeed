@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parsePortfolioCsv, PORTFOLIO_CSV_HEADER } from "../src/lib/portfolio-csv.ts";
+import { parsePortfolioCsv, PORTFOLIO_CSV_HEADER } from "../backend/lib/portfolio-csv.ts";
 
 const row = 'INE002A01018,"Example, Limited",2025-04-01,10,120.50';
 

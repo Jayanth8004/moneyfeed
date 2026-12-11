@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { runPortfolioBacktest } from "../src/quant/portfolio-backtest.ts";
+import { runPortfolioBacktest } from "../backend/quant/portfolio-backtest.ts";
 
 // Synthetic TEST-ONLY records; not actual NSE history or a real redistribution agreement.
 const license = { agreementId: "TEST-ONLY-AGREEMENT", provider: "synthetic-provider",

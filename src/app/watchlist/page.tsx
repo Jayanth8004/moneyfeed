@@ -1,5 +1,5 @@
-import { CollectionWorkspace } from "@/components/collection-workspace";
-import { validIsin } from "@/lib/portfolio-lot-input";
+import { CollectionWorkspace } from "@frontend/components/collection-workspace";
+import { validIsin } from "@backend/lib/portfolio-lot-input";
 
 export default async function WatchlistPage({ searchParams }: {
   searchParams: Promise<{ isin?: string | string[]; issuer?: string | string[] }>;

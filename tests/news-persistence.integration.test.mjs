@@ -3,10 +3,10 @@ import { readdir, readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
-import { newsArticle, newsEvent, newsEventEvidence, newsSource, newsStory } from "../src/db/schema.ts";
-import * as schema from "../src/db/schema.ts";
-import { runNewsIngestion } from "../src/news/persist-news.ts";
-import { purgeExpiredNews } from "../src/news/retention.ts";
+import { newsArticle, newsEvent, newsEventEvidence, newsSource, newsStory } from "../backend/db/schema.ts";
+import * as schema from "../backend/db/schema.ts";
+import { runNewsIngestion } from "../backend/news/persist-news.ts";
+import { purgeExpiredNews } from "../backend/news/retention.ts";
 
 test("licensed synthetic news metadata persists with attribution and deduplicates replays", async (t) => {
   const client = new PGlite();

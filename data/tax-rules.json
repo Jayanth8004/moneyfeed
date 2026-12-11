@@ -1,0 +1,60 @@
+{
+  "catalogVersion": "2026.12.10",
+  "rulesReviewedOn": "2026-12-10",
+  "activeRuleVersion": "IN-LISTED-EQUITY-CG-2024-07-23-v1",
+  "effectiveFrom": "2024-07-23",
+  "newActTransitionDate": "2026-04-01",
+  "policies": {
+    "shortTermRatePercent": 20,
+    "longTermRatePercent": 12.5,
+    "annualLtcgExemptionRupees": 125000,
+    "holdingPeriodMonths": 12,
+    "grandfatheringCutoffDate": "2018-02-01",
+    "maxEquitySurchargePercent": 15,
+    "healthAndEducationCessPercent": 4,
+    "residentialReinvestmentCapRupees": 100000000,
+    "lossCarryForwardMaxYears": 8
+  },
+  "sections": [
+    {
+      "id": "stcg",
+      "title": "Short-Term Capital Gains (STCG)",
+      "act2025": "Section 196 (Income-tax Act, 2025)",
+      "act1961": "Section 111A (Income-tax Act, 1961)",
+      "rate": "20% (+ surcharge capped at 15% + 4% cess)",
+      "summary": "Applies to listed equity shares sold within 12 months of acquisition when STT is paid at transfer."
+    },
+    {
+      "id": "ltcg",
+      "title": "Long-Term Capital Gains (LTCG)",
+      "act2025": "Section 198 (Income-tax Act, 2025)",
+      "act1961": "Section 112A (Income-tax Act, 1961)",
+      "rate": "12.5% above ₹1,25,000 annual exemption (+ surcharge capped at 15% + 4% cess)",
+      "summary": "Applies to listed equity shares held for strictly more than 12 months when STT is paid on acquisition and transfer."
+    },
+    {
+      "id": "grandfathering",
+      "title": "Pre-Feb 2018 Grandfathering",
+      "act2025": "Section 90(7)–(9) (Income-tax Act, 2025)",
+      "act1961": "Section 55(2)(ac) (Income-tax Act, 1961)",
+      "rate": "Cost basis = max(actual cost, min(31 Jan 2018 FMV, sale value))",
+      "summary": "Protects gains accrued up to 31 January 2018 on listed equity shares acquired before 1 February 2018."
+    },
+    {
+      "id": "reinvestment",
+      "title": "Residential House Reinvestment Relief",
+      "act2025": "Section 86 (Income-tax Act, 2025)",
+      "act1961": "Section 54F (Income-tax Act, 1961)",
+      "rate": "Proportional exemption up to ₹10 Crore reinvestment cap",
+      "summary": "Individuals/HUFs reinvesting net consideration from long-term shares into one residential house in India within statutory timelines may claim proportional LTCG exemption."
+    },
+    {
+      "id": "losses",
+      "title": "Capital Loss Set-Off & 8-Year Carry Forward",
+      "act2025": "Sections 108 & 111 (Income-tax Act, 2025)",
+      "act1961": "Sections 70, 71 & 74 (Income-tax Act, 1961)",
+      "rate": "STCL offsets STCG & LTCG; LTCL offsets LTCG only",
+      "summary": "Eligible capital losses can reduce current-year taxable gains or carry forward up to 8 tax years when returns are filed on time."
+    }
+  ]
+}

@@ -1,6 +1,6 @@
-import { db } from "@/db";
-import { createCollectionApi } from "@/lib/collection-api";
-import { isResponse, requireUser } from "@/lib/require-user";
+import { db } from "@backend/db";
+import { createCollectionApi } from "@backend/lib/collection-api";
+import { isResponse, requireUser } from "@backend/lib/require-user";
 
 const api = createCollectionApi({
   kind: "portfolio",

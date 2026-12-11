@@ -3,11 +3,11 @@ import { readdir, readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
-import * as schema from "../src/db/schema.ts";
-import { marketDataSource, security, securityMasterHistory } from "../src/db/schema.ts";
-import { createSecuritySearchApi } from "../src/lib/security-search-api.ts";
-import { rateLimit } from "../src/db/schema.ts";
-import { purgeExpiredPublicRateLimits } from "../src/lib/api-rate-limit.ts";
+import * as schema from "../backend/db/schema.ts";
+import { marketDataSource, security, securityMasterHistory } from "../backend/db/schema.ts";
+import { createSecuritySearchApi } from "../backend/lib/security-search-api.ts";
+import { rateLimit } from "../backend/db/schema.ts";
+import { purgeExpiredPublicRateLimits } from "../backend/lib/api-rate-limit.ts";
 
 const now = new Date("2026-12-11T10:00:00Z");
 const request = (q, address = "203.0.113.1") => new Request(`https://moneyfeed.example/api/markets/search?q=${encodeURIComponent(q)}`,

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readBoundedJson } from "../src/lib/bounded-json.ts";
+import { readBoundedJson } from "../backend/lib/bounded-json.ts";
 
 const request = (body, headers = {}) => new Request("https://moneyfeed.example/api/test", {
   method: "POST", headers, body,

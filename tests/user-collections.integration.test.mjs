@@ -3,11 +3,11 @@ import { readdir, readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
-import { createCollectionApi } from "../src/lib/collection-api.ts";
-import * as schema from "../src/db/schema.ts";
-import { createMoneyfeedAuth } from "../src/lib/create-auth.ts";
-import { createPortfolio, createWatchlist, listPortfolios, listWatchlists } from "../src/lib/user-collections.ts";
-import { getTheme, setTheme } from "../src/lib/user-preferences.ts";
+import { createCollectionApi } from "../backend/lib/collection-api.ts";
+import * as schema from "../backend/db/schema.ts";
+import { createMoneyfeedAuth } from "../backend/lib/create-auth.ts";
+import { createPortfolio, createWatchlist, listPortfolios, listWatchlists } from "../backend/lib/user-collections.ts";
+import { getTheme, setTheme } from "../backend/lib/user-preferences.ts";
 
 const baseURL = "http://localhost:3000";
 const secret = "test-only-secret-not-used-outside-this-isolated-test";

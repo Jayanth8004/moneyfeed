@@ -1,8 +1,8 @@
-import { db } from "@/db";
-import { isResponse, requireUser } from "@/lib/require-user";
-import { getTheme, setTheme } from "@/lib/user-preferences";
-import { validTheme } from "@/lib/theme-preference";
-import { readBoundedJson } from "@/lib/bounded-json";
+import { db } from "@backend/db";
+import { isResponse, requireUser } from "@backend/lib/require-user";
+import { getTheme, setTheme } from "@backend/lib/user-preferences";
+import { validTheme } from "@backend/lib/theme-preference";
+import { readBoundedJson } from "@backend/lib/bounded-json";
 
 const headers = { "Cache-Control": "no-store" };
 

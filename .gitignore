@@ -11,3 +11,4 @@ coverage/
 .DS_Store
 .vercel
 drizzle/meta/
+data/moneyfeed-db/

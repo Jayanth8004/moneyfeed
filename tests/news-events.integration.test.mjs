@@ -3,9 +3,9 @@ import { readdir, readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
-import * as schema from "../src/db/schema.ts";
-import { newsArticle, newsEvent, newsEventEntity, newsEventEvidence, newsIngestionJob, newsSource, newsStory } from "../src/db/schema.ts";
-import { storeSourcedEvent } from "../src/news/persist-event.ts";
+import * as schema from "../backend/db/schema.ts";
+import { newsArticle, newsEvent, newsEventEntity, newsEventEvidence, newsIngestionJob, newsSource, newsStory } from "../backend/db/schema.ts";
+import { storeSourcedEvent } from "../backend/news/persist-event.ts";
 
 async function databaseForTest() {
   const client = new PGlite();

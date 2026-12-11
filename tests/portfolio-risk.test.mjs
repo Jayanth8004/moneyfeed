@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calculatePortfolioRisk } from "../src/quant/portfolio-risk.ts";
+import { calculatePortfolioRisk } from "../backend/quant/portfolio-risk.ts";
 
 function bar(instrumentId, day, close, overrides = {}) {
   const tradingDate = `2025-01-0${day}`;

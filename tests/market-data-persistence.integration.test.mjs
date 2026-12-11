@@ -4,9 +4,9 @@ import { test } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { eq } from "drizzle-orm";
-import * as schema from "../src/db/schema.ts";
-import { marketDailyBar, marketDataSource, marketIngestionJob, security, securityMasterHistory } from "../src/db/schema.ts";
-import { runDailyBarIngestion } from "../src/market/persist-daily-bars.ts";
+import * as schema from "../backend/db/schema.ts";
+import { marketDailyBar, marketDataSource, marketIngestionJob, security, securityMasterHistory } from "../backend/db/schema.ts";
+import { runDailyBarIngestion } from "../backend/market/persist-daily-bars.ts";
 
 async function createTestDatabase() {
   const client = new PGlite();

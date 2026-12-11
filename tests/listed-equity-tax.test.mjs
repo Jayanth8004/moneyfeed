@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { estimateListedEquityCapitalGains } from "../src/tax/listed-equity-estimator.ts";
+import { estimateListedEquityCapitalGains } from "../backend/tax/listed-equity-estimator.ts";
 
 // Synthetic TEST-ONLY amounts/dates. These are math fixtures, not taxpayer records or market facts.
 const currentSale = {

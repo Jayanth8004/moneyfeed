@@ -1,6 +1,6 @@
-import { db } from "@/db";
-import { createPortfolioLotApi } from "@/lib/portfolio-lot-api";
-import { isResponse, requireUser } from "@/lib/require-user";
+import { db } from "@backend/db";
+import { createPortfolioLotApi } from "@backend/lib/portfolio-lot-api";
+import { isResponse, requireUser } from "@backend/lib/require-user";
 
 const api = createPortfolioLotApi({
   database: db,
