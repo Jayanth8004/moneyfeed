@@ -30,7 +30,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       if (result.error) {
         const msg =
           result.error.status === 503
-            ? "Authentication service is not configured yet. Check .env and restart the server."
+            ? "Sign-in is not configured on this deployment. Set DATABASE_URL, BETTER_AUTH_SECRET, BETTER_AUTH_URL, and AUTH_CLIENT_IP_HEADER in your host settings, then redeploy."
             : result.error.code === "USER_ALREADY_EXISTS"
               ? "An account with this email already exists. Try signing in instead."
               : "We couldn’t complete that request. Check your email and password (min 12 characters for new accounts).";
