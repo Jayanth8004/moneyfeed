@@ -2,6 +2,9 @@ import { listedEquityHoldingType, validTaxDate } from "@/tax/listed-equity-holdi
 
 const CURRENT_RULES_REVIEW_DATE = "2026-12-10";
 const NEW_ACT_START_DATE = "2026-04-01";
+const GRANDFATHERING_CUTOFF = "2018-02-01";
+const GRANDFATHERING_1961_SOURCE = "https://wmstatic-prd.incometaxindia.gov.in/web/guest/w/section-55-64";
+const GRANDFATHERING_2025_SOURCE = "https://wmstatic-prd.incometaxindia.gov.in/web/guest/w/section-90-110";
 const RULE_VERSIONS = [{
   version: "IN-LISTED-EQUITY-CG-2024-07-23-v1",
   effectiveFrom: "2024-07-23",
@@ -25,6 +28,8 @@ export type ListedEquityTaxInput = {
   sttPaidAtAcquisition: boolean;
   sttPaidAtTransfer: boolean;
   otherQualifyingAnnualLtcgRupees: string;
+  fairMarketValueJan2018Rupees?: string;
+  listedOnJan2018?: boolean;
 };
 
 export type ListedEquityTaxEstimate =
@@ -35,6 +40,8 @@ export type ListedEquityTaxEstimate =
       holdingType: "short_term" | "long_term";
       gainRupees: string;
       taxableGainRupees: string;
+      costBasisRupees: string;
+      grandfatheringApplied: boolean;
       estimatedBaseIncomeTaxRupees: string;
       ruleVersion: string;
       ruleSources: string[];
@@ -82,7 +89,6 @@ export function estimateListedEquityCapitalGains(input: ListedEquityTaxInput, as
     return { status: "invalid_input", reason: "Check the sale expenses and annual capital-gains amounts." };
   }
 
-  const gain = saleProceeds - acquisitionCost - transferExpenses;
   const longTerm = listedEquityHoldingType(input.acquiredOn, input.transferredOn, ruleSet.holdingPeriodMonths) === "long_term";
   if (!input.sttPaidAtTransfer || (longTerm && !input.sttPaidAtAcquisition)) {
     return {
@@ -91,10 +97,23 @@ export function estimateListedEquityCapitalGains(input: ListedEquityTaxInput, as
     };
   }
 
-  let taxableGain = gain > 0n ? gain : 0n;
-  if (longTerm && gain > 0n) {
-    const taxableCombined = gain + otherLtcg > ruleSet.annualLongTermThresholdPaise
-      ? gain + otherLtcg - ruleSet.annualLongTermThresholdPaise
+  const grandfatheringApplied = longTerm && input.acquiredOn < GRANDFATHERING_CUTOFF;
+  let costBasis = acquisitionCost;
+  if (grandfatheringApplied) {
+    if (!input.listedOnJan2018) return { status: "requires_context",
+      reason: "For shares acquired before 1 February 2018, confirm listing and the qualifying fair market value, and check corporate actions or special acquisition history. Other cases need individual review." };
+    const fairMarketValue = parseRupees(input.fairMarketValueJan2018Rupees ?? "");
+    if (fairMarketValue === null || fairMarketValue === 0n) return { status: "invalid_input",
+      reason: "Enter the positive qualifying 31 January 2018 fair market value for all shares sold." };
+    const cappedFairMarketValue = fairMarketValue < saleProceeds ? fairMarketValue : saleProceeds;
+    costBasis = acquisitionCost > cappedFairMarketValue ? acquisitionCost : cappedFairMarketValue;
+  }
+
+  const adjustedGain = saleProceeds - costBasis - transferExpenses;
+  let taxableGain = adjustedGain > 0n ? adjustedGain : 0n;
+  if (longTerm && adjustedGain > 0n) {
+    const taxableCombined = adjustedGain + otherLtcg > ruleSet.annualLongTermThresholdPaise
+      ? adjustedGain + otherLtcg - ruleSet.annualLongTermThresholdPaise
       : 0n;
     const taxableOther = otherLtcg > ruleSet.annualLongTermThresholdPaise
       ? otherLtcg - ruleSet.annualLongTermThresholdPaise
@@ -111,16 +130,20 @@ export function estimateListedEquityCapitalGains(input: ListedEquityTaxInput, as
     taxAct,
     taxYear: taxAct === "Income-tax Act, 2025" ? `Tax Year ${year}-${String(year + 1).slice(-2)}` : `FY ${year}-${String(year + 1).slice(-2)} / AY ${year + 1}-${String(year + 2).slice(-2)}`,
     holdingType: longTerm ? "long_term" : "short_term",
-    gainRupees: formatRupees(gain),
+    gainRupees: formatRupees(adjustedGain),
     taxableGainRupees: formatRupees(taxableGain),
+    costBasisRupees: formatRupees(costBasis),
+    grandfatheringApplied,
     estimatedBaseIncomeTaxRupees: formatRupees(baseTax),
     ruleVersion: ruleSet.version,
-    ruleSources: ruleSet.sources,
+    ruleSources: grandfatheringApplied ? [...ruleSet.sources, taxAct === "Income-tax Act, 2025"
+      ? GRANDFATHERING_2025_SOURCE : GRANDFATHERING_1961_SOURCE] : ruleSet.sources,
     rulesReviewedOn: CURRENT_RULES_REVIEW_DATE,
     notices: [
       "This estimates the special-rate income-tax component only. It excludes tax on other income, basic-exemption adjustments, surcharge, cess, rebates, losses, credits, and filing-specific adjustments.",
       "The ₹1,25,000 Section 198/112A threshold is aggregate across qualifying listed-equity gains for the tax year; include your other qualifying gains above.",
       "This is not a TDS or broker-deduction estimate. STT and broker charges are separate and should be checked against your contract note.",
+      ...(grandfatheringApplied ? ["For a share acquired before February 2018, the cost used here is the higher of purchase cost and the lower of qualifying 31 January 2018 fair market value and sale consideration. Verify historical price evidence and corporate actions before filing."] : []),
     ],
   };
 }

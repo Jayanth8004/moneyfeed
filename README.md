@@ -16,7 +16,7 @@ Moneyfeed is being built in milestones around real, traceable data. The first-la
 - Account-scoped light, dark, and system appearance preference, saved in PostgreSQL and available in Settings.
 - An authenticated Settings download of the user's recorded watchlists, lots, sales, and appearance preference in JSON. The export excludes auth secrets and other users' records.
 - Password-confirmed account deletion in Settings removes the account, its sessions, watchlists, portfolio records, and preference through Better Auth and database cascades. Users can export their records first.
-- A client-only listed-equity capital-gains estimator with transfer-date rule labels and official-source links; it is a base special-rate estimate, not a final tax return calculation.
+- A client-only listed-equity capital-gains estimator with transfer-date rule labels, an evidence-gated pre-February 2018 cost-basis calculation, and official-source links; it is a base special-rate estimate, not a final tax return calculation.
 - A one-sale handoff from recorded portfolio sales into that estimator. It copies exact user-entered dates and amounts into the same browser tab; STT and other yearly gains still require confirmation.
 - Account-wide recorded-sale totals on the tax page, across Moneyfeed portfolios only; these are not tax due.
 - Checked-in SQL migrations with a transactional migration runner.

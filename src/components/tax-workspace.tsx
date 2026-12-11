@@ -28,6 +28,8 @@ const initialForm = {
   sttPaidAtAcquisition: false,
   sttPaidAtTransfer: false,
   otherQualifyingAnnualLtcgRupees: "",
+  fairMarketValueJan2018Rupees: "",
+  listedOnJan2018: false,
 };
 
 function rupees(value: string) {
@@ -125,6 +127,7 @@ export function TaxWorkspace() {
               <label className="field-label">Date acquired<input type="date" required value={form.acquiredOn} onChange={(event) => update("acquiredOn", event.target.value)} /></label>
               <label className="field-label">Date sold<input type="date" required value={form.transferredOn} onChange={(event) => update("transferredOn", event.target.value)} /></label>
               <label className="field-label">Purchase cost (₹)<input inputMode="decimal" pattern="[0-9]+(\.[0-9]{1,2})?" required placeholder="Amount on contract note" value={form.acquisitionCostRupees} onChange={(event) => update("acquisitionCostRupees", event.target.value)} /></label>
+              {form.acquiredOn && form.acquiredOn < "2018-02-01" && <label className="field-label">Qualifying 31 Jan 2018 fair market value of all shares sold (₹)<input inputMode="decimal" pattern="[0-9]+(\.[0-9]{1,2})?" required placeholder="Total for the shares in this sale" value={form.fairMarketValueJan2018Rupees} onChange={(event) => update("fairMarketValueJan2018Rupees", event.target.value)} /><span className="field-help">Use the exchange price defined by the applicable grandfathering rule. Check the historic quote and corporate actions.</span></label>}
               <label className="field-label">Sale proceeds (₹)<input inputMode="decimal" pattern="[0-9]+(\.[0-9]{1,2})?" required placeholder="Amount on contract note" value={form.saleProceedsRupees} onChange={(event) => update("saleProceedsRupees", event.target.value)} /></label>
               <label className="field-label">Transfer expenses (₹)<input inputMode="decimal" pattern="[0-9]+(\.[0-9]{1,2})?" required value={form.transferExpensesRupees} onChange={(event) => update("transferExpensesRupees", event.target.value)} /></label>
               <label className="field-label">Other net qualifying LTCG this tax year (₹)<input inputMode="decimal" pattern="[0-9]+(\.[0-9]{1,2})?" required value={form.otherQualifyingAnnualLtcgRupees} onChange={(event) => update("otherQualifyingAnnualLtcgRupees", event.target.value)} /><span className="field-help">Used to apply the annual ₹1,25,000 threshold across qualifying listed-equity gains.</span></label>
@@ -134,6 +137,7 @@ export function TaxWorkspace() {
               <label><input type="checkbox" checked={form.sttPaidAtAcquisition} onChange={(event) => update("sttPaidAtAcquisition", event.target.checked)} /> STT was paid when these shares were acquired</label>
               <label><input type="checkbox" checked={form.sttPaidAtTransfer} onChange={(event) => update("sttPaidAtTransfer", event.target.checked)} /> STT was paid when these shares were sold</label>
             </fieldset>
+            {form.acquiredOn && form.acquiredOn < "2018-02-01" && <label className="tax-confirmation"><input type="checkbox" checked={form.listedOnJan2018} onChange={(event) => update("listedOnJan2018", event.target.checked)} /> I confirmed these shares were listed on 31 January 2018, checked any corporate actions or special acquisition history, and entered the qualifying fair market value.</label>}
             <button className="button-primary" type="submit">Calculate estimate</button>
           </form>
 
@@ -141,7 +145,7 @@ export function TaxWorkspace() {
             {estimate.status === "estimated" ? <>
               <div className="tax-result-header"><div><p className="eyebrow">ESTIMATED BASE INCOME TAX</p><h2>{rupees(estimate.estimatedBaseIncomeTaxRupees)}</h2></div><span className="collection-private">{estimate.holdingType === "long_term" ? "Long-term" : "Short-term"}</span></div>
               <p className="tax-result-meta">{estimate.taxAct} · {estimate.taxYear} · Rule set {estimate.ruleVersion} · reviewed {estimate.rulesReviewedOn}</p>
-              <dl className="tax-result-values"><div><dt>Estimated gain</dt><dd>{rupees(estimate.gainRupees)}</dd></div><div><dt>Taxable gain in this estimate</dt><dd>{rupees(estimate.taxableGainRupees)}</dd></div></dl>
+              <dl className="tax-result-values">{estimate.grandfatheringApplied && <div><dt>Cost used after grandfathering</dt><dd>{rupees(estimate.costBasisRupees)}</dd></div>}<div><dt>Estimated gain</dt><dd>{rupees(estimate.gainRupees)}</dd></div><div><dt>Taxable gain in this estimate</dt><dd>{rupees(estimate.taxableGainRupees)}</dd></div></dl>
               <ul className="tax-notices">{estimate.notices.map((notice) => <li key={notice}>{notice}</li>)}</ul>
               <div className="tax-sources"><strong>Official rule sources</strong>{estimate.ruleSources.map((source) => <a href={source} target="_blank" rel="noreferrer" key={source}>{new URL(source).pathname.split("/").filter(Boolean).at(-1)?.replaceAll("-", " ")}</a>)}</div>
             </> : <div className="tax-context"><strong>{estimate.status === "requires_context" ? "More tax context is needed" : estimate.status === "unsupported" ? "This transfer is outside the supported rule set" : "Check the entered details"}</strong><p>{estimate.reason}</p></div>}

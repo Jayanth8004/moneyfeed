@@ -74,3 +74,43 @@ test("pauses estimates after the rule review freshness window", () => {
   assert.equal(result.status, "requires_context");
   if (result.status === "requires_context") assert.match(result.reason, /paused after 90 days/i);
 });
+
+test("pre-February 2018 shares use the statutory grandfathered cost", () => {
+  const result = estimateListedEquityCapitalGains({ ...currentSale,
+    acquiredOn: "2017-06-01", fairMarketValueJan2018Rupees: "300000.00", listedOnJan2018: true });
+  assert.equal(result.status, "estimated");
+  if (result.status !== "estimated") return;
+  assert.equal(result.grandfatheringApplied, true);
+  assert.equal(result.costBasisRupees, "300000.00");
+  assert.equal(result.gainRupees, "100000.00");
+  assert.equal(result.taxableGainRupees, "75000.00");
+  assert.equal(result.estimatedBaseIncomeTaxRupees, "9375.00");
+  assert.ok(result.ruleSources.some((source) => source.includes("section-90")));
+});
+
+test("grandfathered cost is capped by sale consideration but never below actual cost", () => {
+  const sale = { ...currentSale, acquiredOn: "2018-01-31", listedOnJan2018: true,
+    fairMarketValueJan2018Rupees: "500000.00", saleProceedsRupees: "200000.00",
+    otherQualifyingAnnualLtcgRupees: "0.00" };
+  const capped = estimateListedEquityCapitalGains(sale);
+  assert.equal(capped.status, "estimated");
+  if (capped.status !== "estimated") return;
+  assert.equal(capped.costBasisRupees, "200000.00");
+  assert.equal(capped.gainRupees, "0.00");
+  const actualHigher = estimateListedEquityCapitalGains({ ...sale, acquisitionCostRupees: "250000.00" });
+  assert.equal(actualHigher.status, "estimated");
+  if (actualHigher.status !== "estimated") return;
+  assert.equal(actualHigher.costBasisRupees, "250000.00");
+  assert.equal(actualHigher.gainRupees, "-50000.00");
+  assert.equal(actualHigher.estimatedBaseIncomeTaxRupees, "0.00");
+});
+
+test("older shares require verified historical listing and fair market value", () => {
+  const oldSale = { ...currentSale, acquiredOn: "2017-06-01" };
+  assert.equal(estimateListedEquityCapitalGains(oldSale).status, "requires_context");
+  assert.equal(estimateListedEquityCapitalGains({ ...oldSale, listedOnJan2018: true }).status, "invalid_input");
+  const priorAct = estimateListedEquityCapitalGains({ ...oldSale, listedOnJan2018: true,
+    fairMarketValueJan2018Rupees: "300000.00", transferredOn: "2026-03-31" });
+  assert.equal(priorAct.status, "estimated");
+  if (priorAct.status === "estimated") assert.ok(priorAct.ruleSources.some((source) => source.includes("section-55")));
+});
