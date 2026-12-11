@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { compareTaxSourceSnapshots } from "./tax-source-comparison.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const baselinePath = join(root, "data", "tax-source-baseline.json");
@@ -41,9 +42,9 @@ try {
     console.log("Tax-source baseline recorded. A qualified reviewer must verify rules before changing the estimator review date.");
   } else {
     const baseline = JSON.parse(await readFile(baselinePath, "utf8"));
-    const changes = current.filter((item) => !baseline.sources.some((saved) => saved.id === item.id && saved.url === item.url && saved.sha256 === item.sha256));
+    const changes = compareTaxSourceSnapshots(current, baseline);
     if (changes.length > 0) {
-      for (const item of changes) console.error(`REVIEW REQUIRED: ${item.id} changed at ${item.url}`);
+      for (const item of changes) console.error(`REVIEW REQUIRED: ${item.id} ${item.kind} at ${item.url}`);
       process.exitCode = 1;
     } else {
       console.log(`Official tax sources match reviewed baseline from ${baseline.reviewedOn}. This does not prove that all tax law is unchanged.`);
