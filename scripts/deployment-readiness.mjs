@@ -29,6 +29,9 @@ export function assessDeploymentConfiguration(env, nodeVersion = process.version
   add("AUTH_EMAIL_FROM", typeof env.AUTH_EMAIL_FROM === "string"
     && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(env.AUTH_EMAIL_FROM),
   "Set a verified sender address for password recovery.");
+  add("MAINTENANCE_CRON_SECRET", typeof env.MAINTENANCE_CRON_SECRET === "string"
+    && env.MAINTENANCE_CRON_SECRET.length >= 32,
+  "Set a private random secret of at least 32 characters for daily maintenance.");
   return checks;
 }
 

@@ -6,6 +6,8 @@ import { drizzle } from "drizzle-orm/pglite";
 import * as schema from "../src/db/schema.ts";
 import { marketDataSource, security, securityMasterHistory } from "../src/db/schema.ts";
 import { createSecuritySearchApi } from "../src/lib/security-search-api.ts";
+import { rateLimit } from "../src/db/schema.ts";
+import { purgeExpiredPublicRateLimits } from "../src/lib/api-rate-limit.ts";
 
 const now = new Date("2026-12-11T10:00:00Z");
 const request = (q, address = "203.0.113.1") => new Request(`https://moneyfeed.example/api/markets/search?q=${encodeURIComponent(q)}`,
@@ -114,4 +116,22 @@ test("public search enforces a database-backed per-client limit without sharing 
   const noTrustedAddress = createSecuritySearchApi({ database, now: () => now,
     rateLimitSecret: "synthetic-test-only-rate-limit-secret-32-characters", clientAddress: () => null });
   assert.equal((await noTrustedAddress.GET(request("TESTCO"))).status, 503);
+});
+
+test("maintenance removes only expired Moneyfeed public counters", async (t) => {
+  const { client, database } = await setup();
+  t.after(() => client.close());
+  await database.insert(rateLimit).values([
+    { id: "old-public", key: "moneyfeed:market-search:old-digest", count: 2,
+      lastRequest: now.valueOf() - 25 * 60 * 60 * 1000 },
+    { id: "fresh-public", key: "moneyfeed:market-search:fresh-digest", count: 1,
+      lastRequest: now.valueOf() - 23 * 60 * 60 * 1000 },
+    { id: "auth-counter", key: "auth:old-counter", count: 2,
+      lastRequest: now.valueOf() - 25 * 60 * 60 * 1000 },
+  ]);
+  await purgeExpiredPublicRateLimits(database, now);
+  const keys = (await client.query('SELECT key FROM "rateLimit" ORDER BY key')).rows.map((row) => row.key);
+  assert.deepEqual(keys, ["auth:old-counter", "moneyfeed:market-search:fresh-digest"]);
+  await assert.rejects(purgeExpiredPublicRateLimits(database, new Date("invalid")),
+    /valid retention cutoff/);
 });

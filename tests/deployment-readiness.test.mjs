@@ -9,6 +9,7 @@ const configured = {
   AUTH_CLIENT_IP_HEADER: "CF-Connecting-IP",
   RESEND_API_KEY: "private-key",
   AUTH_EMAIL_FROM: "login@moneyfeed.example",
+  MAINTENANCE_CRON_SECRET: "a-private-maintenance-secret-over-32-characters",
 };
 
 test("deployment preflight checks configuration without disclosing values", () => {
@@ -20,7 +21,8 @@ test("deployment preflight checks configuration without disclosing values", () =
 
 test("deployment preflight refuses missing secrets, local URL, old Node, and absent mail delivery", () => {
   const checks = assessDeploymentConfiguration({ ...configured, BETTER_AUTH_URL: "http://localhost:3000",
-    BETTER_AUTH_SECRET: "short", AUTH_CLIENT_IP_HEADER: "", RESEND_API_KEY: "", AUTH_EMAIL_FROM: "" }, "20.8.0");
+    BETTER_AUTH_SECRET: "short", AUTH_CLIENT_IP_HEADER: "", RESEND_API_KEY: "", AUTH_EMAIL_FROM: "",
+    MAINTENANCE_CRON_SECRET: "short" }, "20.8.0");
   assert.deepEqual(checks.filter((check) => !check.passed).map((check) => check.name),
-    ["Node.js", "BETTER_AUTH_URL", "BETTER_AUTH_SECRET", "AUTH_CLIENT_IP_HEADER", "RESEND_API_KEY", "AUTH_EMAIL_FROM"]);
+    ["Node.js", "BETTER_AUTH_URL", "BETTER_AUTH_SECRET", "AUTH_CLIENT_IP_HEADER", "RESEND_API_KEY", "AUTH_EMAIL_FROM", "MAINTENANCE_CRON_SECRET"]);
 });

@@ -1,5 +1,5 @@
 import { createHmac, randomUUID } from "node:crypto";
-import { sql } from "drizzle-orm";
+import { and, like, lt, sql } from "drizzle-orm";
 import type { db } from "@/db";
 import { rateLimit } from "@/db/schema";
 
@@ -21,4 +21,13 @@ export async function allowPublicRequest(database: Database, scope: string, clie
     } }).returning({ count: rateLimit.count, windowStartedAt: rateLimit.lastRequest });
   return { allowed: row.count <= maximum,
     retryAfterSeconds: Math.max(1, Math.ceil((row.windowStartedAt + windowMs - timestamp) / 1000)) };
+}
+
+export async function purgeExpiredPublicRateLimits(database: Database, asOf: Date): Promise<void> {
+  if (!Number.isFinite(asOf.valueOf())) throw new Error("A valid retention cutoff is required.");
+  const cutoff = asOf.valueOf() - 24 * 60 * 60 * 1000;
+  await database.delete(rateLimit).where(and(
+    like(rateLimit.key, "moneyfeed:%"),
+    lt(rateLimit.lastRequest, cutoff),
+  ));
 }
