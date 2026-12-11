@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { prefillFromPortfolioSale, TAX_PREFILL_SESSION_KEY } from "@/tax/portfolio-sale-prefill";
 import { PortfolioCsvImport } from "@/components/portfolio-csv-import";
 import { summarizeRecordedSales } from "@/tax/recorded-sale-summary";
+import { RecordedYearRows } from "@/components/recorded-year-rows";
 
 type Lot = {
   id: string;
@@ -213,7 +214,7 @@ export function PortfolioLots({ portfolioId, portfolioName, ownerUserId }: {
     {salesLoaded && sales.length > 0 && <>
       <div className="section-head"><div><h2 className="section-title">Recorded gains and losses by year</h2><p className="section-sub">Only sales in this portfolio. Amounts are before tax and use your entered costs and proceeds.</p></div></div>
       {annualSummary.status === "unavailable" ? <p className="collection-notice">Annual summary unavailable. Check the recorded sale amounts.</p> :
-        <div className="annual-summary">{annualSummary.years.map((year) => <div className="annual-summary-row" key={year.yearLabel}><div><strong>{year.yearLabel}</strong><span>{year.saleCount} recorded sale{year.saleCount === 1 ? "" : "s"}</span></div><div><span>Gains</span><strong>{rupees(year.grossGainsRupees)}</strong></div><div><span>Losses</span><strong>{rupees(year.grossLossesRupees)}</strong></div><div><span>Net arithmetic</span><strong>{rupees(year.netGainOrLossRupees)}</strong></div></div>)}</div>}
+        <RecordedYearRows years={annualSummary.years} />}
       <p className="field-help">This is not your total yearly gain, allowable loss set-off, or tax payable. Other portfolios, brokers, STT eligibility, corporate actions, and return history are not included. <a href="https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/objective-and-scope-new-act" target="_blank" rel="noreferrer">Income Tax Department: tax-year dates</a>.</p>
       <div className="section-head"><div><h2 className="section-title">Recorded sales</h2><p className="section-sub">Gain or loss before tax, based only on your entered cost, sale price, and transfer expenses.</p></div></div><div className="lot-list">{sales.map((sale) => <div className="lot-row" key={sale.id}><div><strong>{sale.issuerLabel}</strong><span>{sale.isin} · Sold {sale.soldOn} · {sale.quantity.toLocaleString("en-IN")} shares</span></div><div className="lot-amount"><strong>{rupees(sale.gainBeforeTaxRupees)} gain/loss</strong><span>{rupees(sale.unitSalePriceRupees)} per share · {rupees(sale.transferExpensesRupees)} expenses</span></div><button type="button" className="button-secondary" onClick={() => estimateSaleTax(sale)}>Estimate tax</button><button type="button" className="icon-button" aria-label={`Remove sale of ${sale.issuerLabel} on ${sale.soldOn}`} disabled={removingSaleId === sale.id} onClick={() => void removeSale(sale.id)}><Trash2 size={15} /></button></div>)}</div>
     </>}

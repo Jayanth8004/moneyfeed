@@ -27,7 +27,7 @@ export function createTaxRecordsApi(options: {
       const user = await options.resolveUser(request);
       if ("response" in user) return user.response;
       const sales = await options.database.select({
-        soldOn: portfolioLotSale.soldOn, quantity: portfolioLotSale.quantity,
+        acquiredOn: portfolioLot.acquiredOn, soldOn: portfolioLotSale.soldOn, quantity: portfolioLotSale.quantity,
         unitSalePriceRupees: portfolioLotSale.unitSalePriceRupees,
         transferExpensesRupees: portfolioLotSale.transferExpensesRupees,
         unitCostRupees: portfolioLot.unitCostRupees,
@@ -39,6 +39,7 @@ export function createTaxRecordsApi(options: {
           eq(portfolioLotSale.ownerUserId, portfolio.ownerUserId)))
         .where(eq(portfolioLotSale.ownerUserId, user.userId));
       const summary = summarizeRecordedSales(sales.map((sale) => ({
+        acquiredOn: sale.acquiredOn,
         soldOn: sale.soldOn,
         gainBeforeTaxRupees: rupees((paise(sale.unitSalePriceRupees) - paise(sale.unitCostRupees)) * BigInt(sale.quantity)
           - paise(sale.transferExpensesRupees)),

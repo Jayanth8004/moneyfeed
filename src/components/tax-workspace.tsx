@@ -8,6 +8,7 @@ import { parseStoredTaxPrefill, TAX_PREFILL_SESSION_KEY } from "@/tax/portfolio-
 import { planListedEquityGain } from "@/tax/lawful-planning";
 import { authClient } from "@/lib/auth-client";
 import type { RecordedYearSummary } from "@/tax/recorded-sale-summary";
+import { RecordedYearRows } from "@/components/recorded-year-rows";
 
 const navigation = [
   { label: "Home", href: "/", icon: Compass },
@@ -116,7 +117,7 @@ export function TaxWorkspace() {
               <p className="field-help">Loading recorded sales…</p> : recordsError ?
               <p className="collection-notice">Recorded sales are temporarily unavailable.</p> : recordedYears.length === 0 ?
               <p className="field-help">No sales are recorded in your Moneyfeed portfolios yet.</p> :
-              <div className="annual-summary">{recordedYears.map((year) => <div className="annual-summary-row" key={year.yearLabel}><div><strong>{year.yearLabel}</strong><span>{year.saleCount} recorded sale{year.saleCount === 1 ? "" : "s"}</span></div><div><span>Gains</span><strong>{rupees(year.grossGainsRupees)}</strong></div><div><span>Losses</span><strong>{rupees(year.grossLossesRupees)}</strong></div><div><span>Net arithmetic</span><strong>{rupees(year.netGainOrLossRupees)}</strong></div></div>)}</div>}
+              <RecordedYearRows years={recordedYears} />}
           </section>
 
           <form className="tax-form" onSubmit={calculate}>

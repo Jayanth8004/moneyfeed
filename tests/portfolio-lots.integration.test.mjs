@@ -124,6 +124,8 @@ test("recorded sales use a locked lot, cannot oversell, and remain owner-scoped"
   assert.deepEqual((await (await recordsApi.GET(request("GET", owner.cookie))).json()).years, [{
     yearLabel: "Tax Year 2026-27", saleCount: 2, grossGainsRupees: "108.00",
     grossLossesRupees: "41.00", netGainOrLossRupees: "67.00",
+    shortTerm: { saleCount: 1, grossGainsRupees: "108.00", grossLossesRupees: "0.00" },
+    longTerm: { saleCount: 1, grossGainsRupees: "0.00", grossLossesRupees: "41.00" },
   }]);
   const secondPortfolio = await createPortfolio(database, owner.id, "Other account");
   const secondLot = (await (await api.POST(request("POST", owner.cookie, lot), secondPortfolio.id)).json()).lot;
@@ -131,6 +133,8 @@ test("recorded sales use a locked lot, cannot oversell, and remain owner-scoped"
   assert.deepEqual((await (await recordsApi.GET(request("GET", owner.cookie))).json()).years, [{
     yearLabel: "Tax Year 2026-27", saleCount: 3, grossGainsRupees: "216.00",
     grossLossesRupees: "41.00", netGainOrLossRupees: "175.00",
+    shortTerm: { saleCount: 2, grossGainsRupees: "216.00", grossLossesRupees: "0.00" },
+    longTerm: { saleCount: 1, grossGainsRupees: "0.00", grossLossesRupees: "41.00" },
   }]);
   assert.equal((await salesApi.POST(request("POST", owner.cookie, { ...sale, quantity: 7 }), portfolio.id)).status, 400);
   const listed = await salesApi.GET(request("GET", owner.cookie), portfolio.id);

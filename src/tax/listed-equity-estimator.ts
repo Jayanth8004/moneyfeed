@@ -1,3 +1,5 @@
+import { listedEquityHoldingType, validTaxDate } from "@/tax/listed-equity-holding";
+
 const CURRENT_RULES_REVIEW_DATE = "2026-12-10";
 const NEW_ACT_START_DATE = "2026-04-01";
 const RULE_VERSIONS = [{
@@ -49,21 +51,6 @@ function parseRupees(value: string): bigint | null {
   return BigInt(rupees) * 100n + BigInt(paise.padEnd(2, "0"));
 }
 
-function validDate(value: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const parsed = new Date(`${value}T00:00:00.000Z`);
-  return !Number.isNaN(parsed.valueOf()) && parsed.toISOString().slice(0, 10) === value;
-}
-
-function addCalendarMonths(date: string, monthsToAdd: number): string {
-  const [year, month, day] = date.split("-").map(Number);
-  const targetMonthIndex = month - 1 + monthsToAdd;
-  const targetYear = year + Math.floor(targetMonthIndex / 12);
-  const normalizedMonthIndex = targetMonthIndex % 12;
-  const lastDay = new Date(Date.UTC(targetYear, normalizedMonthIndex + 1, 0)).getUTCDate();
-  return `${targetYear}-${String(normalizedMonthIndex + 1).padStart(2, "0")}-${String(Math.min(day, lastDay)).padStart(2, "0")}`;
-}
-
 function formatRupees(paise: bigint): string {
   const sign = paise < 0 ? "-" : "";
   const absolute = paise < 0 ? -paise : paise;
@@ -71,7 +58,7 @@ function formatRupees(paise: bigint): string {
 }
 
 export function estimateListedEquityCapitalGains(input: ListedEquityTaxInput, asOfDate = new Date().toISOString().slice(0, 10)): ListedEquityTaxEstimate {
-  if (!validDate(input.acquiredOn) || !validDate(input.transferredOn) || input.acquiredOn > input.transferredOn) {
+  if (!validTaxDate(input.acquiredOn) || !validTaxDate(input.transferredOn) || input.acquiredOn > input.transferredOn) {
     return { status: "invalid_input", reason: "Enter valid acquisition and transfer dates in the correct order." };
   }
   const ruleSet = [...RULE_VERSIONS].reverse().find(({ effectiveFrom }) => input.transferredOn >= effectiveFrom);
@@ -80,7 +67,7 @@ export function estimateListedEquityCapitalGains(input: ListedEquityTaxInput, as
   }
   const reviewExpiry = new Date(`${CURRENT_RULES_REVIEW_DATE}T00:00:00.000Z`);
   reviewExpiry.setUTCDate(reviewExpiry.getUTCDate() + 90);
-  if (!validDate(asOfDate) || asOfDate > reviewExpiry.toISOString().slice(0, 10)) {
+  if (!validTaxDate(asOfDate) || asOfDate > reviewExpiry.toISOString().slice(0, 10)) {
     return { status: "requires_context", reason: `The listed-equity rules were last reviewed on ${CURRENT_RULES_REVIEW_DATE}. Estimates are paused after 90 days until an official-source review confirms the rules.` };
   }
 
@@ -96,7 +83,7 @@ export function estimateListedEquityCapitalGains(input: ListedEquityTaxInput, as
   }
 
   const gain = saleProceeds - acquisitionCost - transferExpenses;
-  const longTerm = input.transferredOn > addCalendarMonths(input.acquiredOn, ruleSet.holdingPeriodMonths);
+  const longTerm = listedEquityHoldingType(input.acquiredOn, input.transferredOn, ruleSet.holdingPeriodMonths) === "long_term";
   if (!input.sttPaidAtTransfer || (longTerm && !input.sttPaidAtAcquisition)) {
     return {
       status: "requires_context",
